@@ -1,5 +1,5 @@
 /* Offline-Cache für die Etiketten-App. Bei jeder neuen Version CACHE_VERSION erhöhen. */
-const CACHE_VERSION = 'etikettengenerator-v4.3.1';
+const CACHE_VERSION = 'etikettengenerator-v4.4.0';
 const PRECACHE = [
     "./",
     "css/app.css",

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EtikettenGenerator v4.3</title>
+    <title>EtikettenGenerator v4.4</title>
     <meta name="description" content="Etiketten für Schrauben, Dübel und Kleinteile gestalten, auf A4 drucken oder als SVG für den Laser exportieren – läuft komplett offline.">
     <!-- App (PWA): installierbar, offline lauffähig -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -256,7 +256,7 @@
                 <span class="hidden md:inline">Speichern</span>
             </button>
 
-            <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Projekt aus JSON-Datei laden">
+            <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Projekt aus JSON-Datei laden" onclick="return openProjectFilePicker(event)">
                 <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                 </svg>
@@ -1060,7 +1060,7 @@
 
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeSvgModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">Abbrechen</button>
-                <button type="button" id="btn-svg-export" onclick="runSvgExport()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-xs font-extrabold cursor-pointer">SVG herunterladen</button>
+                <button type="button" id="btn-svg-export" onclick="runSvgExport()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-xs font-extrabold cursor-pointer">SVG speichern</button>
             </div>
         </div>
     </div>
@@ -4214,7 +4214,62 @@
             return true;
         }
 
-        function exportProjectJson() {
+        /*
+         * Speichern mit "Speichern unter"-Dialog (Chrome/Edge am PC): Ordner und Name frei wählbar,
+         * der Browser merkt sich den zuletzt benutzten Ordner (getrennt für Projekte und SVGs).
+         * Andere Browser (Firefox, Safari, Handy): normaler Download wie bisher.
+         */
+        const canUseSavePicker = () => typeof window.showSaveFilePicker === 'function' && window.self === window.top;
+        const canUseOpenPicker = () => typeof window.showOpenFilePicker === 'function' && window.self === window.top;
+        const FILE_KINDS = {
+            project: { id: 'etiketten-projekt', types: [{ description: 'Etiketten-Projekt', accept: { 'application/json': ['.json'] } }] },
+            svg: { id: 'etiketten-svg', types: [{ description: 'SVG-Grafik', accept: { 'image/svg+xml': ['.svg'] } }] }
+        };
+
+        // Muss direkt im Klick aufgerufen werden (vor längeren Berechnungen), sonst blockt der Browser den Dialog
+        async function pickSaveTarget(suggestedName, kind) {
+            if (!canUseSavePicker()) return { download: true };
+            const k = FILE_KINDS[kind];
+            try {
+                const handle = await window.showSaveFilePicker({ suggestedName, types: k.types, id: k.id, startIn: 'documents' });
+                return { handle };
+            } catch (err) {
+                if (err && err.name === 'AbortError') return { cancelled: true };
+                return { download: true };
+            }
+        }
+
+        async function writeSaveTarget(target, blob, fileName) {
+            if (target.handle) {
+                try {
+                    const writable = await target.handle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                    return { savedAs: target.handle.name };
+                } catch (err) {
+                    console.error(err); // z. B. keine Schreibrechte → als Download versuchen
+                }
+            }
+            downloadBlob(blob, fileName);
+            return { downloaded: true };
+        }
+
+        function downloadBlob(blob, fileName) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            // Nicht sofort freigeben – Firefox/Safari brechen den Download sonst teilweise ab
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+
+        async function exportProjectJson() {
+            const fileName = `schrauben-etiketten-${localDateStamp()}.json`;
+            const target = await pickSaveTarget(fileName, 'project');
+            if (target.cancelled) return;
             const packed = packAssets({
                 currentLabel, sheetQueue, customSvgPresets,
                 borderMode: document.getElementById('sel-border-mode')?.value || 'solid-cut'
@@ -4226,16 +4281,8 @@
                 assets: packed.assets
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `schrauben-etiketten-${localDateStamp()}.json`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            // Nicht sofort freigeben – Firefox/Safari brechen den Download sonst teilweise ab
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showToast('Projektdatei (.json) heruntergeladen');
+            const res = await writeSaveTarget(target, blob, fileName);
+            showToast(res.savedAs ? `Projekt gespeichert als „${res.savedAs}“` : 'Projektdatei (.json) heruntergeladen');
         }
 
         // Lokales Datum (toISOString liefert UTC – kurz nach Mitternacht sonst der Vortag)
@@ -4244,12 +4291,29 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
+        // "Laden"-Knopf: in Chrome/Edge Öffnen-Dialog, der im zuletzt benutzten Projekt-Ordner startet
+        function openProjectFilePicker(event) {
+            if (!canUseOpenPicker()) return true; // normales Datei-Feld benutzen
+            event.preventDefault();
+            const k = FILE_KINDS.project;
+            window.showOpenFilePicker({ types: k.types, id: k.id, startIn: 'documents', multiple: false })
+                .then(([handle]) => handle.getFile())
+                .then(file => processProjectFile(file))
+                .catch(err => {
+                    if (!err || err.name !== 'AbortError') showToast('Datei konnte nicht geöffnet werden');
+                });
+            return false;
+        }
+
         function importProjectJson(event) {
             const file = event.target?.files?.[0];
-            if (!file) return;
+            if (file) processProjectFile(file);
+            event.target.value = '';
+        }
+
+        function processProjectFile(file) {
             if (file.size > 60 * 1024 * 1024) {
                 showToast('Datei ist zu groß für eine Projektdatei');
-                event.target.value = '';
                 return;
             }
             const reader = new FileReader();
@@ -4283,7 +4347,6 @@
                 }
             };
             reader.readAsText(file);
-            event.target.value = '';
         }
 
         /**************************************************************
@@ -4845,16 +4908,26 @@ ${groups}
                 textMode: document.getElementById('sel-svg-text')?.value || 'paths'
             };
             const btn = document.getElementById('btn-svg-export');
+            if (scope === 'sheet' && sheetQueue.length === 0) { showToast('Der Druckbogen ist leer'); return; }
+
+            // Dateiname vorab bestimmen und Speichern-Dialog sofort öffnen (vor den Berechnungen)
+            syncInputsToState();
+            const dimName = currentLabel.length ? `${currentLabel.diameter}x${currentLabel.length}` : currentLabel.diameter;
+            const fileName = (scope === 'sheet'
+                ? `etiketten-bogen-${localDateStamp()}`
+                : `etikett-${svgSafeFileName(dimName)}-${svgSafeFileName(currentLabel.title)}`) + (opts.mode === 'laser' ? '-laser' : '') + '.svg';
+            const target = await pickSaveTarget(fileName, 'svg');
+            if (target.cancelled) return;
+
             if (btn) { btn.disabled = true; btn.textContent = 'Erzeuge SVG …'; }
 
             try {
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
                 syncInputsToState();
                 let entries = [];
-                let pageW, pageH, fileName, title;
+                let pageW, pageH, title;
 
                 if (scope === 'sheet') {
-                    if (sheetQueue.length === 0) { showToast('Der Druckbogen ist leer'); return; }
                     renderPrintSheet();
                     const grid = document.getElementById('sheet-labels-grid');
                     const boxes = Array.from(grid.querySelectorAll(':scope > .sheet-label-wrapper > .label-box'));
@@ -4874,7 +4947,6 @@ ${groups}
                     });
                     pageW = 210;
                     pageH = Math.max(297, Math.ceil(maxBottom + sheetPadMm));
-                    fileName = `etiketten-bogen-${localDateStamp()}`;
                     title = `Etiketten-Bogen (${entries.length} Etiketten)`;
                 } else {
                     const host = document.createElement('div');
@@ -4887,33 +4959,25 @@ ${groups}
                     host.remove();
                     pageW = currentLabel.widthMm;
                     pageH = currentLabel.heightMm;
-                    const dim = currentLabel.length ? `${currentLabel.diameter}x${currentLabel.length}` : currentLabel.diameter;
-                    fileName = `etikett-${svgSafeFileName(dim)}-${svgSafeFileName(currentLabel.title)}`;
-                    title = `${dim} ${currentLabel.title || ''}`.trim();
+                    title = `${dimName} ${currentLabel.title || ''}`.trim();
                 }
 
                 const { svg, warn } = await buildSvgDocument(entries, pageW, pageH, opts, title);
                 const blob = new Blob([svg], { type: 'image/svg+xml' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}${opts.mode === 'laser' ? '-laser' : ''}.svg`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                const res = await writeSaveTarget(target, blob, fileName);
                 closeSvgModal();
 
+                const where = res.savedAs ? ` als „${res.savedAs}“` : '';
                 if (warn.size > 0) {
-                    showToast(`SVG gespeichert – ${Array.from(warn).join(', ')} konnte nicht geladen werden, Text bleibt als Schrift drin`);
+                    showToast(`SVG gespeichert${where} – ${Array.from(warn).join(', ')} konnte nicht geladen werden, Text bleibt als Schrift drin`);
                 } else {
-                    showToast(`SVG gespeichert (${fmtMm(pageW)} × ${fmtMm(pageH)} mm)`);
+                    showToast(`SVG gespeichert${where} (${fmtMm(pageW)} × ${fmtMm(pageH)} mm)`);
                 }
             } catch (err) {
                 console.error(err);
                 showToast('SVG-Export fehlgeschlagen');
             } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'SVG herunterladen'; }
+                if (btn) { btn.disabled = false; btn.textContent = 'SVG speichern'; }
             }
         }
 

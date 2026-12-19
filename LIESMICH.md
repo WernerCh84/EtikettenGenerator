@@ -1,4 +1,4 @@
-# EtikettenGenerator – App (v4.3)
+# EtikettenGenerator – App (v4.4)
 
 Die App läuft komplett offline. Alle Schriften, Styles und Bibliotheken liegen im Ordner, nichts wird aus dem Internet geladen.
 
@@ -19,6 +19,14 @@ Zum Testen auf dem eigenen Rechner geht auch `http://localhost`, zum Beispiel mi
 
 **Wichtig:** Die Etiketten werden im Browser gespeichert. Wichtige Projekte trotzdem mit „Speichern“ als JSON sichern.
 Der Browser-Speicher reicht nur für ein paar MB Bilder, und bei der Seite unter einer neuen Adresse ist er leer.
+
+## Wohin gespeichert wird (neu in v4.4)
+In **Chrome und Edge am PC** öffnen „Speichern“ und „SVG speichern“ einen **„Speichern unter“-Dialog**.
+Ordner und Dateinamen sind frei wählbar. Die App merkt sich den zuletzt benutzten Ordner,
+getrennt für Projekte und für SVG-Dateien. „Laden“ startet im Projekt-Ordner.
+
+In **Firefox, Safari und am Handy** gibt es diesen Dialog nicht. Dort landen die Dateien wie bisher im Download-Ordner.
+Den kann man in den Browser-Einstellungen ändern oder dort „Immer fragen, wo gespeichert werden soll“ einschalten.
 
 ## Was gegenüber v4.1/v4.2 geändert wurde
 
