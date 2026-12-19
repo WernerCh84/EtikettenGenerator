@@ -1,0 +1,63 @@
+# EtikettenGenerator – App (v4.3)
+
+Die App läuft komplett offline. Alle Schriften, Styles und Bibliotheken liegen im Ordner, nichts wird aus dem Internet geladen.
+
+## Benutzen
+
+**Schnell:** `index.html` doppelklicken. Alles funktioniert, nur „Als App installieren“ geht so nicht.
+
+**Als echte App installieren (Desktop, Android, iPhone):**
+Der Browser verlangt dafür, dass die Seite über `https://` kommt. Am einfachsten kostenlos:
+
+1. Den Ordner bei **GitHub Pages** oder **Netlify Drop** (app.netlify.com/drop – Ordner einfach hineinziehen) hochladen.
+2. Die Adresse in Chrome/Edge öffnen → in der Adressleiste auf **„App installieren“** klicken.
+   Auf dem iPhone: Safari → Teilen → **„Zum Home-Bildschirm“**.
+3. Danach startet die App wie ein eigenes Programm und läuft auch ohne Internet.
+
+Zum Testen auf dem eigenen Rechner geht auch `http://localhost`, zum Beispiel mit
+`python3 -m http.server` im Ordner.
+
+**Wichtig:** Die Etiketten werden im Browser gespeichert. Wichtige Projekte trotzdem mit „Speichern“ als JSON sichern.
+Der Browser-Speicher reicht nur für ein paar MB Bilder, und bei der Seite unter einer neuen Adresse ist er leer.
+
+## Was gegenüber v4.1/v4.2 geändert wurde
+
+### Sicherheit
+- **Eingeschleuster Code über SVG-Dateien:** Beim Hochladen einer Etikettenform wurden nur `<script>`-Tags entfernt.
+  Code in `onerror`/`onload`, `<foreignObject>`, `javascript:`-Links usw. lief trotzdem.
+  Jetzt werden nur reine Zeichen-Elemente durchgelassen.
+- **Eingeschleuster Code über Projektdateien (.json):** Farben, Bild-Adressen, IDs, Maße und SVG-Konturen aus
+  geladenen Dateien gingen ungeprüft ins HTML. Eine präparierte Datei von Dritten konnte so Code ausführen.
+  Jetzt wird jedes Feld geprüft (das gilt auch für den Browser-Speicher).
+- **`<style>` in SVG-Dateien** galt für die ganze Seite (z. B. aus Illustrator/Inkscape: `.st0{…}`) und konnte
+  Etiketten und Oberfläche verfärben. Jetzt gilt es nur für die eigene Grafik.
+- Größenlimits für SVG- und Projektdateien.
+
+### Fehler
+- Häkchen „Markenfarbe automatisch übernehmen“ hat bei fischer/TOX **Bezeichnung und Norm überschrieben**.
+- Etikett duplizieren, während ein späteres Etikett bearbeitet wird: „Änderung übernehmen“ traf **das falsche Etikett**.
+- Offline-QR-Notlösung hat zu lange Inhalte **stillschweigend abgeschnitten** (falsche Nummer/URL im Code).
+  Jetzt gibt es eine Meldung, und die vollständige QR-Bibliothek ist ohnehin lokal dabei.
+- Wenn ein QR-Code nicht erzeugt werden konnte, fehlte er ohne Hinweis.
+- Barcode-Ruhezone von 8 auf die vorgeschriebenen 10 Module vergrößert (bessere Lesbarkeit).
+- JSON-Download: Link wurde zu früh freigegeben (Firefox/Safari brachen teilweise ab).
+- Dateinamen bekamen das UTC-Datum, nach Mitternacht also den Vortag.
+- Ein Titel, der mit `@asset:` beginnt, wurde beim Laden durch Bilddaten ersetzt.
+- Rahmen-Einstellung wird jetzt mit im Projekt gespeichert.
+- Esc schließt die Dialoge.
+
+### App
+- Tailwind wird nicht mehr zur Laufzeit vom CDN gebaut (das war langsam, nur für Tests gedacht und ging nicht ohne Internet).
+- Schriften, QR- und Schrift-Bibliothek liegen lokal. Der SVG-Export funktioniert damit auch offline.
+- Manifest, Icons und Service Worker: installierbar und offline nutzbar.
+
+## Bekannte Grenzen (nicht geändert)
+- Bilder im Browser-Speicher (localStorage, ca. 5 MB): Bei vielen Fotos warnt die App und man muss als JSON sichern.
+  Eine Umstellung auf IndexedDB würde das beheben.
+- Sehr lange Barcode-Texte werden schmaler gedrückt und sind dann eventuell nicht mehr lesbar. Kurze Artikelnummern nehmen.
+- Der SVG-Export eines vollen Bogens liefert eine lange Seite statt mehrerer A4-Seiten.
+- Herstellernamen und -farben sind für die eigene Werkstatt unproblematisch.
+  Wer die App öffentlich anbietet, sollte die Marken-Presets aber prüfen (Markenrecht).
+
+## Neue Version veröffentlichen
+Nach Änderungen in `sw.js` den Wert `CACHE_VERSION` erhöhen. Sonst sehen installierte Apps weiter die alte Version.
