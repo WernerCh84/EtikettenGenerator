@@ -1,5 +1,5 @@
 /* Offline-Cache für die Etiketten-App. Bei jeder neuen Version CACHE_VERSION erhöhen. */
-const CACHE_VERSION = 'etikettengenerator-v4.4.0';
+const CACHE_VERSION = 'etikettengenerator-v4.5.0';
 const PRECACHE = [
     "./",
     "css/app.css",
@@ -14,6 +14,9 @@ const PRECACHE = [
     "fonts/chakra-petch-latin-600-normal.woff2",
     "fonts/chakra-petch-latin-700-normal.woff",
     "fonts/chakra-petch-latin-700-normal.woff2",
+    "fonts/roboto-latin-400-normal.woff2",
+    "fonts/roboto-latin-500-normal.woff2",
+    "fonts/roboto-latin-700-normal.woff2",
     "fonts/inter-latin-400-normal.woff",
     "fonts/inter-latin-400-normal.woff2",
     "fonts/inter-latin-500-normal.woff",

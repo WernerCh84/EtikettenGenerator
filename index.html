@@ -3,1075 +3,491 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EtikettenGenerator v4.4</title>
+    <title>EtikettenGenerator v4.5</title>
     <meta name="description" content="Etiketten für Schrauben, Dübel und Kleinteile gestalten, auf A4 drucken oder als SVG für den Laser exportieren – läuft komplett offline.">
     <!-- App (PWA): installierbar, offline lauffähig -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161918" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="EtikettenGenerator">
     <!-- Alles lokal statt CDN: funktioniert ohne Internet und lädt nichts von Dritten -->
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/app.css">
     <script src="vendor/qrcode.js"></script>
     <style>
-        :root {
-            --ui-font: 'Inter', system-ui, -apple-system, sans-serif;
-        }
+/* Gestaltung wie Gridfinity Generator / Werkzeug Shadowfoam */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfd,#161918);--ink:light-dark(#000,#ececec);--dim:light-dark(#4a5954,#a5b0ac);--line:light-dark(#d5d9d6,#2e3432);--edge:light-dark(#8c8c8c,#5f6b67);--soft:light-dark(#f0f0ee,#23282a);--rule:light-dark(#4a5954,#7d8b86);--acc:#ec6746;--red:light-dark(#b93a18,#ff8a6b);--pv:light-dark(#f4f4f4,#1c1f1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+.ui button,.ui .btn,.ui select,.ui input[type=number],.ui input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:3px;min-height:34px;padding:3px 10px}
+.ui button,.ui .btn{cursor:pointer;font-weight:400;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.ui button:hover,.ui .btn:hover{border-color:var(--acc)}
+.ui button:disabled{opacity:.4;cursor:default}
+.ui :focus-visible,.ui .btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.ui .go,.ui .go:hover{background:var(--acc);border-color:var(--acc);color:#111}.ui .go:hover{filter:brightness(1.07)}
+.ui .btn{position:relative;overflow:hidden}.ui .btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.ui .link{border:0;background:none;padding-inline:0;min-height:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.ui .link:hover{color:var(--red)}
+[hidden],.hidden{display:none!important}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px 16px;min-height:52px;padding:4px 16px;background:var(--bg);box-shadow:0 2px 6px #0003}
+#top b{font-size:18px}
+#menu{flex:1;display:flex;justify-content:center;gap:4px}
+#menu button,#menu .btn{border-color:transparent;color:var(--dim);background:none}#menu button:hover,#menu .btn:hover{background:var(--soft);color:var(--red)}
+#hist{display:flex;gap:6px}#hist button{min-width:42px;font-size:20px;line-height:1}
+#title{padding:14px 24px 12px;border-bottom:1px solid var(--line)}#title h1{font-size:26px;font-weight:700}#title p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+#main-workspace{display:grid;grid-template-columns:minmax(440px,1fr) minmax(0,1fr);height:calc(100vh - 135px);min-height:520px}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+#tabs{display:flex;flex-wrap:wrap;margin:0 24px;border-bottom:2px solid var(--rule)}
+#tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);font-size:16px;padding:10px 14px 8px;margin-bottom:-2px}
+#tabs button:hover{color:var(--ink)}#tabs [aria-current=step]{color:var(--ink);font-weight:500;border-bottom-color:var(--acc)}
+#panel{flex:1;overflow-y:auto;padding:18px 24px 28px}
+#panel h2{font-size:24px;margin-bottom:6px}
+#panel h3{font-size:16px;font-weight:600;border-bottom:1px solid var(--line);padding:16px 0 5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#panel h3 .link{font-size:14px;font-weight:400}
+#panel p{margin:4px 0 12px;color:var(--dim);font-size:15px;max-width:62ch}
+#bar{display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:2px solid var(--rule)}#bar button{white-space:nowrap}#bar #reset{margin-right:auto}
+#stepinfo{color:var(--dim);font-size:13px;margin-right:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 12px;align-items:center;min-height:42px}
+label.f>input,label.f>select{width:100%}
+label.r{grid-template-columns:minmax(0,1fr) 170px 58px}label.r input{grid-column:2;grid-row:1}label.r output{grid-column:3;grid-row:1;color:var(--dim);font-size:15px;text-align:right;white-space:nowrap}
+label.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+input[type=range]{height:32px;margin:0;accent-color:var(--acc)}
+.ui input[type=color]{height:34px;width:100%;padding:3px;border:1px solid var(--edge);border-radius:3px;background:var(--bg);cursor:pointer}
+label.c{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 12px;align-items:center;min-height:42px;cursor:pointer}label.c input{order:1;width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;margin:10px 0}.ui .seg button{border-radius:0;margin-left:-1px;font-size:15px;flex:1 1 auto}.ui .seg button:first-child{border-radius:3px 0 0 4px;margin-left:0}.ui .seg button:last-child{border-radius:0 4px 4px 0}
+.ui .seg [aria-pressed=true]{background:#4a5954;color:#fff;border-color:#4a5954}
+/* Auswahl-Kacheln (Bauteil, Marke, Antrieb, Layout, Schrift, Format) */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ui .tile{flex-direction:column;gap:4px;padding:6px;font-size:14px;line-height:1.2;min-height:58px}
+.ui .tile.flat{flex-direction:row;justify-content:flex-start;min-height:40px;text-align:left}
+.ui .tile.opt{align-items:flex-start;text-align:left;padding:7px 10px;min-height:54px}
+.tile small{color:var(--dim);font-size:13px}
+.tile .ico{width:100%;height:22px;background:#fff;border-radius:2px;display:flex;align-items:center;justify-content:center;padding:2px 4px}
+.tile .ico svg{width:100%;height:100%}
+.tile .dico{width:20px;height:20px;flex:none;color:var(--ink)}.tile .dico svg{width:100%;height:100%}
+.tile .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tile .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ui .tile[aria-pressed=true]{background:var(--soft);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:500}
+.tile.wide2{grid-column:span 2}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}
+.ui .chips button{min-height:28px;padding:1px 8px;font-size:13px}
+.ui .chips [aria-pressed=true]{background:#4a5954;color:#fff;border-color:#4a5954}
+.ui .chips .off{text-decoration:line-through;opacity:.6}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.ui .sw{width:32px;height:32px;min-height:0;border-radius:50%;padding:0;border:2px solid var(--line)}
+.ui .sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.dropzone{border:2px dashed var(--edge);border-radius:4px;padding:14px;text-align:center;color:var(--dim);cursor:pointer;margin:10px 0;font-size:15px}
+.dropzone:hover,.dropzone.drop{border-color:var(--acc);color:var(--ink)}
+.dropzone small{display:block;font-size:13px;margin-top:2px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.gimg{border:1px solid var(--line);border-radius:3px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.gimg[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--soft)}
+.gimg.off{opacity:.5}
+.gimg .th{position:relative;height:52px;background:#fff;border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gimg .th img{max-width:100%;max-height:100%;object-fit:contain}
+.gimg .nm{display:flex;justify-content:space-between;gap:4px}.gimg .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gimg .meta{color:var(--dim);font-size:12px}
+.ui .gimg .x{position:absolute;top:2px;right:2px;min-height:0;width:22px;height:22px;padding:0;font-size:15px;line-height:1}
+.ui .gimg .dup{min-height:0;padding:0 5px;font-size:12px}
+.inspector{border-left:4px solid var(--acc);background:var(--soft);padding:4px 12px 10px;margin:8px 0}
+.inspector h4{margin:8px 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+/* Rechte Seite: Vorschau + Druckbogen */
+.stage{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:radial-gradient(ellipse 110% 85% at 50% 30%,light-dark(#fff,#2a2f2d),var(--pv) 62%) var(--pv)}
+#tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 0}
+.pvhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 20px 0;color:var(--dim);font-size:14px}
+#lbl-drag-hint{color:var(--red)}
+#live-preview-stage{margin:6px 20px 8px;border:1px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:light-dark(#e9ebea,#101211) radial-gradient(light-dark(#cfd4d2,#2a302e) 1px,transparent 1px) 0 0/12px 12px;flex:none}
+#live-label-preview-container{transform-origin:center;box-shadow:0 2px 10px #0004}
+#addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 20px 10px}
+#addrow label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:15px}
+.editbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 20px 10px;padding:6px 10px;background:var(--soft);border-left:4px solid var(--acc);font-size:15px}
+.editbar span{margin-right:auto}
+.sheethead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 20px;border-top:1px solid var(--line);font-size:15px}
+.sheethead b{font-weight:500}.sheethead .cnt{color:var(--dim)}.sheethead .sp{flex:1}
+.zoom{display:inline-flex;align-items:center;gap:4px;color:var(--dim)}
+.ui .zoom button{min-width:34px;padding:0 6px}
+#lbl-sheet-zoom{min-width:44px;text-align:center}
+.ui #btn-clear-sheet[data-armed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#sheet-viewport{flex:1;overflow:auto;padding:12px 20px 28px;min-height:0}
+#sheet-scale-container{margin:0 auto;position:relative}
+#sheet-zoom-inner{transform-origin:top left;width:210mm}
+/* Dialoge, Meldung */
+.modal{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--bg);color:var(--ink);border-radius:4px;box-shadow:0 10px 40px #0006;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:18px 22px}
+.dlg h2{font-size:22px}.dlg>p{color:var(--dim);font-size:15px;margin:4px 0 12px}
+.dlg .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dlg .hint{font-size:14px;color:var(--dim);background:var(--soft);padding:8px 10px;border-radius:3px;margin:10px 0 0;line-height:1.5}
+.lens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.lens label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);border-radius:3px;min-height:36px;cursor:pointer;font-size:14px}
+.lens input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+#toast-notification{position:fixed;right:16px;bottom:16px;z-index:60;max-width:min(460px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:3px;box-shadow:0 4px 16px #0004;font-size:15px;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;pointer-events:none}
+#toast-notification.show{opacity:1;transform:none}
+/* Anleitung */
+#more-info{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;padding:32px 24px 48px;border-top:1px solid var(--line);scroll-margin-top:52px}
+#more-info h2{font-size:26px;margin-bottom:12px}#more-info ol{margin:0;padding-left:1.3em;max-width:70ch}#more-info li{margin-bottom:8px}#more-info li::marker{color:var(--red);font-weight:700}
+#more-info p{color:var(--dim);max-width:70ch}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:500}
+@media(pointer:coarse){.ui button,.ui .btn,.ui select,.ui input[type=number],.ui input[type=text],.ui input[type=color]{min-height:44px}label.c input{width:24px;height:24px}.ui .chips button{min-height:36px}}
+@media(max-width:1100px){#stepinfo{display:none}}
+@media(max-width:900px){#top{flex-wrap:wrap;padding:6px 12px}#top b{flex:1}#menu{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#menu>*{flex:none;padding-inline:8px;font-size:15px;white-space:nowrap}#title{padding:10px 12px}#title p{display:none}
+#main-workspace{display:flex;flex-direction:column;height:auto;min-height:0}.stage{order:-1;max-height:none}#sheet-viewport{max-height:55vh}aside{border:0}#tabs{margin:0 8px;flex-wrap:nowrap}#tabs button{flex:1;padding-inline:3px;font-size:15px}#panel{padding:16px}#bar{position:sticky;bottom:0;background:var(--bg);padding:10px 16px;z-index:5}#tool,.pvhead,#addrow,.sheethead{padding-inline:12px}#live-preview-stage,.editbar{margin-inline:12px}#sheet-viewport{padding:10px 12px 20px}label.f,label.c{grid-template-columns:minmax(0,1fr) 130px}label.r{grid-template-columns:minmax(0,1fr) 34% 54px}label.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#more-info{grid-template-columns:minmax(0,1fr);padding:24px 16px}}
+@media(max-width:520px){.tiles,.tiles.t3{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.lens{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-        body {
-            font-family: var(--ui-font);
-            background-color: #0f172a;
-            color: #f8fafc;
-        }
+/* ===== Etiketten selbst (Druckausgabe, unverändert) ===== */
+.font-preset-inter { font-family: 'Inter', sans-serif; }
+.font-preset-inter .lbl-mono { font-family: 'JetBrains Mono', monospace; }
+.font-preset-condensed { font-family: 'Barlow Condensed', sans-serif; }
+.font-preset-condensed .lbl-mono { font-family: 'Barlow Condensed', sans-serif; letter-spacing: -0.01em; }
+.font-preset-oswald { font-family: 'Oswald', sans-serif; }
+.font-preset-oswald .lbl-mono { font-family: 'Oswald', sans-serif; }
+.font-preset-chakra { font-family: 'Chakra Petch', sans-serif; }
+.font-preset-chakra .lbl-mono { font-family: 'Chakra Petch', sans-serif; }
+.font-preset-mono { font-family: 'JetBrains Mono', monospace; }
+.font-preset-mono .lbl-mono { font-family: 'JetBrains Mono', monospace; }
+.font-preset-cad { font-family: 'Share Tech Mono', monospace; }
+.font-preset-cad .lbl-mono { font-family: 'Share Tech Mono', monospace; }
+.label-box{background-color:#fff;color:#0f172a;position:relative;box-sizing:border-box;overflow:hidden;user-select:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.label-box svg.fastener-svg,.label-box svg.drive-svg{width:100%;height:100%;display:block}
+.free-el-interactive{cursor:grab;transition:outline .12s ease,background-color .12s ease}
+.free-el-interactive:hover{outline:1.5px dashed #10b981;outline-offset:1px;background-color:rgba(16,185,129,.08)}
+.free-el-interactive.is-selected{outline:1.5px solid #ec6746!important;outline-offset:1px;background-color:rgba(236,103,70,.1)}
+.free-el-interactive:active{cursor:grabbing}
+.custom-img-interactive{cursor:grab;transition:outline .12s ease,background-color .12s ease}
+.custom-img-interactive:hover{outline:1.5px dashed #38bdf8;outline-offset:1px;background-color:rgba(56,189,248,.08)}
+.custom-img-interactive.is-selected{outline:1.5px solid #ec6746!important;outline-offset:1px;background-color:rgba(236,103,70,.1)}
+.custom-img-interactive:active{cursor:grabbing}
+.a4-sheet{width:210mm;min-height:297mm;background:#fff;color:#0f172a;padding:8mm;box-sizing:border-box;box-shadow:0 2px 12px #0003;position:relative}
+.sheet-label-wrapper{position:relative;display:inline-flex}
+.sheet-item-actions{position:absolute;top:-11px;right:2px;z-index:30;display:flex;gap:2px;background:#fff;border:1px solid #8c8c8c;border-radius:3px;padding:1px;box-shadow:0 2px 6px #0003;opacity:0;pointer-events:none;transition:opacity .15s}
+.sheet-label-wrapper:hover .sheet-item-actions,.sheet-label-wrapper:focus-within .sheet-item-actions{opacity:1;pointer-events:auto}
+.sheet-item-actions button{font:500 12px/1 Roboto,sans-serif;color:#000;background:#fff;border:0;border-radius:2px;min-width:24px;height:22px;padding:0 5px;cursor:pointer}
+.sheet-item-actions button:hover{background:#f0f0ee;color:#b93a18}
+.sheet-empty{padding:80px 20px;text-align:center;color:#4a5954;border:2px dashed #d5d9d6;border-radius:4px;font:15px/1.5 Roboto,sans-serif}
+.sheet-empty b{display:block;color:#000;font-weight:500}
+.lbl-fit{min-width:0;white-space:nowrap}.lbl-fit-text{white-space:nowrap}
+.cut-marks-grid .sheet-label-wrapper{outline:.25mm dashed #94a3b8}
 
-        /* Label Font Presets */
-        .font-preset-inter { font-family: 'Inter', sans-serif; }
-        .font-preset-inter .lbl-mono { font-family: 'JetBrains Mono', monospace; }
-
-        .font-preset-condensed { font-family: 'Barlow Condensed', sans-serif; }
-        .font-preset-condensed .lbl-mono { font-family: 'Barlow Condensed', sans-serif; letter-spacing: -0.01em; }
-
-        .font-preset-oswald { font-family: 'Oswald', sans-serif; }
-        .font-preset-oswald .lbl-mono { font-family: 'Oswald', sans-serif; }
-
-        .font-preset-chakra { font-family: 'Chakra Petch', sans-serif; }
-        .font-preset-chakra .lbl-mono { font-family: 'Chakra Petch', sans-serif; }
-
-        .font-preset-mono { font-family: 'JetBrains Mono', monospace; }
-        .font-preset-mono .lbl-mono { font-family: 'JetBrains Mono', monospace; }
-
-        .font-preset-cad { font-family: 'Share Tech Mono', monospace; }
-        .font-preset-cad .lbl-mono { font-family: 'Share Tech Mono', monospace; }
-
-        /* Core Label Box Styling (Exact Millimeters) */
-        .label-box {
-            background-color: #ffffff;
-            color: #0f172a;
-            position: relative;
-            box-sizing: border-box;
-            overflow: hidden;
-            user-select: none;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-
-        .label-box svg.fastener-svg,
-        .label-box svg.drive-svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* Interactive Freeform Elements */
-        .free-el-interactive {
-            cursor: grab;
-            transition: outline 0.12s ease, background-color 0.12s ease;
-        }
-        .free-el-interactive:hover {
-            outline: 1.5px dashed #10b981;
-            outline-offset: 1px;
-            background-color: rgba(16, 185, 129, 0.08);
-        }
-        .free-el-interactive.is-selected {
-            outline: 1.5px solid #f97316 !important;
-            outline-offset: 1px;
-            background-color: rgba(249, 115, 22, 0.1);
-        }
-        .free-el-interactive:active {
-            cursor: grabbing;
-        }
-
-        /* Interactive Draggable Custom Images */
-        .custom-img-interactive {
-            cursor: grab;
-            transition: outline 0.12s ease, background-color 0.12s ease;
-        }
-        .custom-img-interactive:hover {
-            outline: 1.5px dashed #38bdf8;
-            outline-offset: 1px;
-            background-color: rgba(56, 189, 248, 0.08);
-        }
-        .custom-img-interactive.is-selected {
-            outline: 1.5px solid #f97316 !important;
-            outline-offset: 1px;
-            background-color: rgba(249, 115, 22, 0.1);
-        }
-        .custom-img-interactive:active {
-            cursor: grabbing;
-        }
-
-        /* A4 Print Sheet Styling */
-        .a4-sheet {
-            width: 210mm;
-            min-height: 297mm;
-            background: #ffffff;
-            color: #0f172a;
-            padding: 8mm;
-            box-sizing: border-box;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-            position: relative;
-        }
-
-        .sheet-label-wrapper {
-            position: relative;
-            display: inline-flex;
-            transition: transform 0.12s ease;
-        }
-
-        .sheet-label-wrapper:hover .sheet-item-actions {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .sheet-item-actions {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.15s ease;
-        }
-
-        /* Text-Einpassung: Container ist begrenzt, inneres Span wird gemessen */
-        .lbl-fit { min-width: 0; white-space: nowrap; }
-        .lbl-fit-text { white-space: nowrap; }
-
-        /* Cut Marks Mode */
-        .cut-marks-grid .sheet-label-wrapper {
-            outline: 0.25mm dashed #94a3b8;
-        }
-
-        /* Custom Scrollbars */
-        ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
-        /* Print Media Rules */
-        @media print {
-            @page {
-                size: A4 portrait;
-                /* Rand auf JEDER Seite (nicht nur Seite 1) – normale Drucker können nicht bis 0 mm drucken */
-                margin: 8mm;
-            }
-            html, body {
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                width: auto !important;
-                height: auto !important;
-                overflow: visible !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            #main-workspace {
-                display: block !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-                height: auto !important;
-            }
-            #sheet-viewport {
-                display: block !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-                background: #ffffff !important;
-            }
-            #sheet-scale-container {
-                transform: none !important;
-                width: auto !important;
-                margin: 0 !important;
-            }
-            .a4-sheet {
-                box-shadow: none !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                width: auto !important;
-                min-height: 0 !important;
-                page-break-after: auto;
-            }
-            .sheet-item-actions {
-                display: none !important;
-            }
-            .sheet-label-wrapper {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-            }
-        }
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  #top,#title,aside,#more-info,.no-print,#tool,.pvhead,#live-preview-stage,#addrow,.sheethead,.editbar,#toast-notification,.modal{display:none!important}
+  #main-workspace{display:block!important;height:auto!important;min-height:0!important}
+  .stage{display:block!important;background:none!important;overflow:visible!important}
+  #sheet-viewport{padding:0!important;overflow:visible!important;max-height:none!important}
+  #sheet-scale-container{width:auto!important;height:auto!important;margin:0!important}
+  #sheet-zoom-inner{transform:none!important;width:auto!important}
+  .a4-sheet{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
+  .sheet-item-actions{display:none!important}
+  .sheet-label-wrapper{break-inside:avoid!important;page-break-inside:avoid!important}
+}
     </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden">
-
-    <!-- TOP NAVIGATION BAR -->
-    <header class="no-print bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 backdrop-blur">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-orange-500/20 shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
-                </svg>
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">EtikettenGenerator</h1>
-                    <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30">PROFI-WERKSTATT</span>
-                </div>
-                <p class="text-[11px] text-slate-400 hidden sm:block">DIN-Silhouetten, Marken-Badges, Multi-Bild-Upload, Frei-Positionieren & maßstabsgetreuer A4-Druck</p>
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openBatchModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-400 flex items-center gap-1.5 transition cursor-pointer">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                </svg>
-                <span>Schnell-Serie (Maßreihe)</span>
-            </button>
-
-            <button type="button" onclick="openSvgModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-red-400 flex items-center gap-1.5 transition cursor-pointer" title="Als SVG für LightBurn / Inkscape exportieren">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/>
-                    <circle cx="12" cy="12" r="3"/>
-                </svg>
-                <span>SVG / Laser</span>
-            </button>
-
-            <button type="button" onclick="exportProjectJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Projekt als JSON-Datei speichern">
-                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span class="hidden md:inline">Speichern</span>
-            </button>
-
-            <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Projekt aus JSON-Datei laden" onclick="return openProjectFilePicker(event)">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                </svg>
-                <span class="hidden md:inline">Laden</span>
-                <input type="file" accept=".json,application/json" onchange="importProjectJson(event)" class="hidden">
-            </label>
-
-            <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-orange-500/20 transition cursor-pointer">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
-                <span>A4 Bogen drucken</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- MAIN WORKSPACE -->
-    <div id="main-workspace" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-
-        <!-- LEFT COLUMN: 4-TAB CONFIGURATOR + LIVE PREVIEW -->
-        <aside class="no-print w-full lg:w-[460px] xl:w-[500px] bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col shrink-0 lg:h-[calc(100vh-57px)]">
-            
-            <!-- TAB NAVIGATION -->
-            <div class="grid grid-cols-4 border-b border-slate-800 bg-slate-950/60 p-1.5 gap-1 shrink-0">
-                <button type="button" onclick="switchTab('tab-fastener')" id="btn-tab-fastener" class="tab-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-orange-500 text-slate-950 transition cursor-pointer">
-                    1. Bauteil & Maße
-                </button>
-                <button type="button" onclick="switchTab('tab-brand')" id="btn-tab-brand" class="tab-btn py-2 px-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-                    2. Marke & Norm
-                </button>
-                <button type="button" onclick="switchTab('tab-media')" id="btn-tab-media" class="tab-btn py-2 px-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-                    3. Bild & Code
-                </button>
-                <button type="button" onclick="switchTab('tab-layout')" id="btn-tab-layout" class="tab-btn py-2 px-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
-                    4. Format & Stil
-                </button>
-            </div>
-
-            <!-- SCROLLABLE TAB CONTENT -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-5">
-
-                <!-- ========================================================= -->
-                <!-- TAB 1: FASTENER TYPE & DIMENSIONS                         -->
-                <!-- ========================================================= -->
-                <div id="tab-fastener" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Bauteil / Kopfform wählen</label>
-                        <div id="fastener-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-
-                    <!-- Diameter & Length Inputs -->
-                    <div class="grid grid-cols-2 gap-3 bg-slate-800/50 border border-slate-700/80 rounded-xl p-3">
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Gewinde / Ø</label>
-                            <input type="text" id="inp-diameter" value="M5" oninput="updateLiveLabel()" placeholder="z.B. M5 oder 4,5"
-                                class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white outline-none">
-                            <div class="flex flex-wrap gap-1 mt-1.5" id="diameter-chips">
-                                <!-- Quick Chips -->
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Länge (mm)</label>
-                            <input type="text" id="inp-length" value="20" oninput="updateLiveLabel()" placeholder="z.B. 20 oder leer"
-                                class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white outline-none">
-                            <div class="flex flex-wrap gap-1 mt-1.5" id="length-chips">
-                                <!-- Quick Chips -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Title & Subtitle -->
-                    <div class="space-y-3 bg-slate-800/50 border border-slate-700/80 rounded-xl p-3">
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-bold uppercase text-slate-300">Bauteil-Bezeichnung</label>
-                                <button type="button" onclick="shortenCurrentTitle()" class="text-[10px] font-semibold text-orange-400 hover:underline cursor-pointer" title="Lange Endungen wie -schraube auf -schr. verkürzen">
-                                    Kurzform (-schr.)
-                                </button>
-                            </div>
-                            <input type="text" id="inp-title" value="Zylinderkopfschraube" oninput="updateLiveLabel()" placeholder="z.B. Spanplattenschraube"
-                                class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white outline-none">
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Zusatzinfo / Norm / Material</label>
-                            <input type="text" id="inp-subtitle" value="DIN 912 · Edelstahl A2" oninput="updateLiveLabel()" placeholder="z.B. DIN 912 · A2 · Teilgewinde"
-                                class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                            <div class="flex flex-wrap gap-1 mt-1.5">
-                                <button type="button" onclick="appendSubtitle('Edelstahl A2')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">A2</button>
-                                <button type="button" onclick="appendSubtitle('Edelstahl A4')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">A4</button>
-                                <button type="button" onclick="appendSubtitle('Verzinkt 8.8')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">Verzinkt 8.8</button>
-                                <button type="button" onclick="appendSubtitle('Schwarz 10.9')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">10.9</button>
-                                <button type="button" onclick="appendSubtitle('Teilgewinde')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">Teilgewinde</button>
-                                <button type="button" onclick="appendSubtitle('Vollgewinde')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-300">Vollgewinde</button>
-                            </div>
-                        </div>
-
-                        <!-- Color Coding Strip -->
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1.5">Farb-Kennstreifen (Sortierhilfe)</label>
-                            <div class="flex flex-wrap items-center gap-2" id="color-swatches">
-                                <!-- Populated by JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========================================================= -->
-                <!-- TAB 2: BRAND / MANUFACTURER & DRIVE TYPE                  -->
-                <!-- ========================================================= -->
-                <div id="tab-brand" class="space-y-4 hidden">
-                    <!-- Brand Presets -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Hersteller / Marke</label>
-                            <button type="button" onclick="applyBrandAndDriveToAllOnSheet()" class="text-[10px] font-bold text-orange-400 hover:underline cursor-pointer">
-                                Auf Bogen anwenden
-                            </button>
-                        </div>
-
-                        <div id="brand-grid" class="grid grid-cols-3 gap-1.5">
-                            <!-- Populated by JS -->
-                        </div>
-
-                        <!-- Custom Brand Name & Color -->
-                        <div id="custom-brand-inputs" class="hidden grid grid-cols-12 gap-2 pt-1">
-                            <div class="col-span-8">
-                                <input type="text" id="inp-custom-brand" placeholder="Eigener Markenname..." oninput="onCustomBrandChange()"
-                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none">
-                            </div>
-                            <div class="col-span-4 flex items-center gap-1.5">
-                                <input type="color" id="inp-custom-brand-color" value="#ea580c" oninput="onCustomBrandChange()"
-                                    class="w-full h-8 bg-slate-900 border border-slate-700 rounded cursor-pointer">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Badge-Darstellung</label>
-                                <select id="sel-brand-style" onchange="updateLiveLabel()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold">
-                                    <option value="color" selected>Farbiges Marken-Badge</option>
-                                    <option value="bw-solid">S/W Kontrast (Thermodruck)</option>
-                                    <option value="bw-outline">S/W Rahmen</option>
-                                    <option value="hidden">Ausgeblendet</option>
-                                </select>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
-                                    <span>Badge-Größe</span>
-                                    <span id="lbl-brand-scale" class="font-mono text-orange-400">115%</span>
-                                </div>
-                                <input type="range" id="rng-brand-scale" min="80" max="180" value="115" oninput="updateLiveLabel()" class="w-full accent-orange-500 cursor-pointer mt-1">
-                            </div>
-                        </div>
-
-                        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
-                            <input type="checkbox" id="chk-brand-sync-color" checked onchange="onBrandSyncColorToggle()" class="accent-orange-500 rounded">
-                            <span>Markenfarbe automatisch für Kennstreifen übernehmen</span>
-                        </label>
-
-                        <!-- Manufacturer Product Series Chips -->
-                        <div id="brand-series-container" class="hidden pt-2 border-t border-slate-700/70">
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Produktlinie / Serie (Klick zum Übernehmen):</span>
-                            <div id="brand-series-chips" class="flex flex-wrap gap-1">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Drive / Tool Recess -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3 space-y-3">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Antrieb / Werkzeugaufnahme</label>
-                        
-                        <div id="drive-grid" class="grid grid-cols-3 gap-1.5">
-                            <!-- Populated by JS -->
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Antriebs-Größe</label>
-                                <input type="text" id="inp-drive-size" value="TX25" oninput="updateLiveLabel()" placeholder="z.B. TX20, T20+, SW10"
-                                    class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Position Antriebs-Box</label>
-                                <select id="sel-drive-pos" onchange="updateLiveLabel()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold">
-                                    <option value="auto" selected>Auto (Kein Überlappen)</option>
-                                    <option value="top">Immer oben rechts</option>
-                                    <option value="bottom">Immer unten bei Schraube</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-1">
-                            <button type="button" onclick="setDriveSize('TX10')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">TX10</button>
-                            <button type="button" onclick="setDriveSize('TX15')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">TX15</button>
-                            <button type="button" onclick="setDriveSize('TX20')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">TX20</button>
-                            <button type="button" onclick="setDriveSize('TX25')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">TX25</button>
-                            <button type="button" onclick="setDriveSize('TX30')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">TX30</button>
-                            <button type="button" onclick="setDriveSize('T20+')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-emerald-400">T20+</button>
-                            <button type="button" onclick="setDriveSize('AW20')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-red-400">AW20</button>
-                            <button type="button" onclick="setDriveSize('SW8')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">SW8</button>
-                            <button type="button" onclick="setDriveSize('SW10')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">SW10</button>
-                            <button type="button" onclick="setDriveSize('SW13')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">SW13</button>
-                            <button type="button" onclick="setDriveSize('PZ2')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300">PZ2</button>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
-                                <span>Größe Antriebs-Symbol & Text</span>
-                                <span id="lbl-drive-scale" class="font-mono text-orange-400">100%</span>
-                            </div>
-                            <input type="range" id="rng-drive-scale" min="60" max="150" value="100" oninput="updateLiveLabel()" class="w-full accent-orange-500 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========================================================= -->
-                <!-- TAB 3: MULTI-IMAGE UPLOAD, FILTER & QR/BARCODE/STORAGE    -->
-                <!-- ========================================================= -->
-                <div id="tab-media" class="space-y-4 hidden">
-                    
-                    <!-- Graphic Display Mode Selector -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">DIN-Silhouette & Eigene Bilder</label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="setGraphicMode('svg')" id="gfx-btn-svg" class="p-2 rounded-lg border border-slate-700 bg-slate-800/60 text-left transition cursor-pointer">
-                                <div class="font-bold text-xs text-white">Nur DIN-Grafik</div>
-                                <div class="text-[10px] text-slate-400">Ohne eigene Bilder</div>
-                            </button>
-                            <button type="button" onclick="setGraphicMode('custom')" id="gfx-btn-custom" class="p-2 rounded-lg border border-slate-700 bg-slate-800/60 text-left transition cursor-pointer">
-                                <div class="font-bold text-xs text-white">Nur eigene Bilder</div>
-                                <div class="text-[10px] text-slate-400">Ohne DIN-Silhouette</div>
-                            </button>
-                            <button type="button" onclick="setGraphicMode('both')" id="gfx-btn-both" class="p-2 rounded-lg border border-orange-500 bg-slate-800 text-left transition cursor-pointer">
-                                <div class="font-bold text-xs text-white">DIN + Bilder</div>
-                                <div class="text-[10px] text-slate-400">Beides kombiniert</div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Multi-Image Upload & Drag-and-Drop Zone -->
-                    <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Eigene Bilder (<span id="lbl-custom-img-count">0</span>)</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="document.getElementById('inp-image-upload').click()" class="px-2.5 py-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition cursor-pointer">
-                                    <span>+ Bild hinzufügen</span>
-                                </button>
-                                <button type="button" onclick="removeAllCustomImages()" id="btn-remove-img" class="hidden text-[11px] text-red-400 hover:underline cursor-pointer">Alle löschen</button>
-                            </div>
-                        </div>
-
-                        <div id="dropzone-area" 
-                             ondragover="handleDragOver(event)" 
-                             ondragleave="handleDragLeave(event)" 
-                             ondrop="handleDrop(event)"
-                             onclick="document.getElementById('inp-image-upload').click()"
-                             class="border-2 border-dashed border-slate-600 hover:border-orange-500 bg-slate-900/70 rounded-xl p-3.5 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
-                            <input type="file" id="inp-image-upload" accept="image/*" multiple onchange="handleFileSelect(event)" class="hidden">
-                            
-                            <svg class="w-7 h-7 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <span class="text-xs font-bold text-slate-200">Mehrere Bilder wählen, hineinziehen oder <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-[10px] font-mono text-orange-400">Strg+V</kbd></span>
-                            <span class="text-[11px] text-slate-400">Jedes hinzugefügte Bild kann unten in der Live-Vorschau frei mit der Maus verschoben werden</span>
-                        </div>
-
-                        <!-- Gallery of Added Images -->
-                        <div id="custom-images-gallery-wrapper" class="hidden space-y-2 pt-1">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Hinzugefügte Bilder (Klicken zum Bearbeiten):</span>
-                                <span class="text-[10px] text-emerald-400">✥ Direkt in Vorschau ziehbar</span>
-                            </div>
-                            <div id="custom-images-gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- Per-Image Settings Studio (Filter, Position X/Y, Zoom) -->
-                        <div id="image-filter-controls" class="hidden space-y-3 pt-2.5 border-t border-slate-700/80">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold uppercase text-orange-400 truncate">Einstellungen: <span id="lbl-selected-img-name" class="text-white">Bild 1</span></span>
-                                <select id="sel-img-filter" onchange="updateImageProcessing()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white font-semibold">
-                                    <option value="bw-threshold" selected>S/W Strichzeichnung (Thermodruck)</option>
-                                    <option value="grayscale">Graustufen + Kontrast</option>
-                                    <option value="original">Originalfarbe (Farbdruck)</option>
-                                </select>
-                            </div>
-
-                            <!-- Position X, Position Y, Zoom -->
-                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/80">
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                        <span>Position X</span>
-                                        <span id="lbl-img-x" class="font-mono text-white">12%</span>
-                                    </div>
-                                    <input type="range" id="rng-img-x" min="-10" max="92" value="12" oninput="onCustomImageTransformChange()" class="w-full accent-emerald-500 cursor-pointer">
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                        <span>Position Y</span>
-                                        <span id="lbl-img-y" class="font-mono text-white">14%</span>
-                                    </div>
-                                    <input type="range" id="rng-img-y" min="-10" max="90" value="14" oninput="onCustomImageTransformChange()" class="w-full accent-emerald-500 cursor-pointer">
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                        <span>Größe / Zoom</span>
-                                        <span id="lbl-img-scale" class="font-mono text-orange-400">100%</span>
-                                    </div>
-                                    <input type="range" id="rng-img-scale" min="25" max="240" value="100" oninput="onCustomImageTransformChange()" class="w-full accent-orange-500 cursor-pointer">
-                                </div>
-                            </div>
-
-                            <!-- Filter Threshold & Invert -->
-                            <div class="grid grid-cols-12 gap-2 items-center">
-                                <div class="col-span-7">
-                                    <label class="block text-[10px] text-slate-400 mb-0.5">Schwellenwert / Kontrast</label>
-                                    <input type="range" id="rng-img-threshold" min="40" max="220" value="145" oninput="updateImageProcessing()" class="w-full accent-orange-500 cursor-pointer">
-                                </div>
-                                <div class="col-span-5 flex items-center justify-end pt-3">
-                                    <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                                        <input type="checkbox" id="chk-img-invert" onchange="updateImageProcessing()" class="accent-orange-500 rounded">
-                                        <span>Invertieren</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <button type="button" onclick="applyCustomImagesToAllOnSheet()" class="w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 transition cursor-pointer">
-                                Bilder & Positionen auf gesamten A4-Bogen übernehmen
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- QR-Code / Barcode & Storage Location Section -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
-                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-300">QR-Code / Barcode & Lagerplatz</span>
-                        
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Code-Typ</label>
-                                <select id="sel-code-type" onchange="updateLiveLabel()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-semibold">
-                                    <option value="none" selected>Kein Code</option>
-                                    <option value="qr">QR-Code (Art.-Nr / Link)</option>
-                                    <option value="barcode">Strichcode / Barcode</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Lagerplatz-Badge</label>
-                                <input type="text" id="inp-location" value="" oninput="updateLiveLabel()" placeholder="z.B. R1-F14"
-                                    class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-white outline-none">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Code-Inhalt (Artikelnummer, EAN oder Nachbestell-URL)</label>
-                            <input type="text" id="inp-code-value" value="" oninput="updateLiveLabel()" placeholder="Leer = automatisch aus Maß & Bezeichnung"
-                                class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-1">
-                                <span>QR- / Barcode-Größe</span>
-                                <span id="lbl-code-scale" class="font-mono text-orange-400">100%</span>
-                            </div>
-                            <input type="range" id="rng-code-scale" min="70" max="170" value="100" oninput="updateLiveLabel()" class="w-full accent-orange-500 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========================================================= -->
-                <!-- TAB 4: DIMENSIONS, SVG SHAPE, LAYOUT & TYPOGRAPHY         -->
-                <!-- ========================================================= -->
-                <div id="tab-layout" class="space-y-4 hidden">
-                    
-                    <!-- Label Size (Width x Height in mm) + SVG Custom Shape Upload -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Etiketten-Größe (Breite × Höhe in mm)</label>
-                            <button type="button" onclick="applySizeToAllOnSheet(false)" class="text-[10px] font-bold text-orange-400 hover:underline cursor-pointer">
-                                Auf Bogen anwenden
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">Breite (mm)</label>
-                                <input type="number" id="inp-width" value="55" min="15" max="200" step="1" oninput="onDimensionInputChange()"
-                                    class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">Höhe (mm)</label>
-                                <input type="number" id="inp-height" value="20" min="8" max="200" step="1" oninput="onDimensionInputChange()"
-                                    class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-white outline-none">
-                            </div>
-                        </div>
-
-                        <!-- Size Presets -->
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="applySizePreset(38, 12, 'compact')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Gridfinity Bin</div>
-                                <div class="text-[10px] font-mono text-orange-400">38 × 12 mm</div>
-                            </button>
-                            <button type="button" onclick="applySizePreset(45, 15, 'technical')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Kleinteilemagazin</div>
-                                <div class="text-[10px] font-mono text-orange-400">45 × 15 mm</div>
-                            </button>
-                            <button type="button" onclick="applySizePreset(55, 20, 'technical')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Sichtlagerkasten</div>
-                                <div class="text-[10px] font-mono text-orange-400">55 × 20 mm</div>
-                            </button>
-                            <button type="button" onclick="applySizePreset(70, 30, 'banner')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Eurobox / Systainer</div>
-                                <div class="text-[10px] font-mono text-orange-400">70 × 30 mm</div>
-                            </button>
-                            <button type="button" onclick="applySizePreset(60, 60, 'square')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Quadrat Medium</div>
-                                <div class="text-[10px] font-mono text-emerald-400">60 × 60 mm</div>
-                            </button>
-                            <button type="button" onclick="applySizePreset(90, 90, 'square')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left transition cursor-pointer">
-                                <div class="text-[11px] font-bold text-white">Großbox / Regal XXL</div>
-                                <div class="text-[10px] font-mono text-emerald-400">90 × 90 mm</div>
-                            </button>
-                        </div>
-
-                        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
-                            <input type="checkbox" id="chk-sync-all-sizes" onchange="saveQueueToLocalStorage()" class="accent-orange-500 rounded">
-                            <span>Größe & Stil automatisch auf alle Etiketten des Bogens anwenden</span>
-                        </label>
-
-                        <!-- SVG Custom Shape / Contour Extension -->
-                        <div class="pt-2.5 border-t border-slate-700/80 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">SVG-Etikettenform / Kontur</span>
-                                <button type="button" onclick="clearCustomShapeSvg()" id="btn-clear-svg-shape" class="hidden text-[10px] text-red-400 hover:underline cursor-pointer">SVG entfernen</button>
-                            </div>
-
-                            <div id="svg-shape-dropzone"
-                                 ondragover="handleSvgShapeDragOver(event)"
-                                 ondragleave="handleSvgShapeDragLeave(event)"
-                                 ondrop="handleSvgShapeDrop(event)"
-                                 onclick="document.getElementById('inp-svg-shape-upload').click()"
-                                 class="border border-dashed border-slate-600 hover:border-sky-400 bg-slate-900/70 rounded-lg p-2.5 text-center cursor-pointer transition">
-                                <input type="file" id="inp-svg-shape-upload" accept=".svg,image/svg+xml" onchange="handleSvgShapeFileSelect(event)" class="hidden">
-                                <div class="text-[11px] font-semibold text-slate-200">Eigene <span class="text-sky-400 font-mono">.svg</span> Datei laden (liest mm-Maße automatisch aus)</div>
-                                <div id="lbl-active-svg-shape" class="text-[10px] text-slate-400 mt-0.5">Keine SVG-Kontur aktiv</div>
-                            </div>
-
-                            <div id="svg-shape-controls" class="hidden grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] text-slate-400 mb-0.5">SVG-Modus</label>
-                                    <select id="sel-svg-shape-mode" onchange="onSvgShapeSettingsChange()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white font-semibold">
-                                        <option value="contour" selected>Schnittkontur / Rahmen</option>
-                                        <option value="background">Hintergrund-Vorlage</option>
-                                        <option value="off">Ausgeblendet</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                        <span>Deckkraft</span>
-                                        <span id="lbl-svg-shape-opacity" class="font-mono text-sky-400">100%</span>
-                                    </div>
-                                    <input type="range" id="rng-svg-shape-opacity" min="15" max="100" value="100" oninput="onSvgShapeSettingsChange()" class="w-full accent-sky-400 cursor-pointer mt-1">
-                                </div>
-                            </div>
-
-                            <div id="custom-svg-presets-list" class="hidden flex flex-wrap gap-1 pt-1">
-                                <!-- Saved SVG presets -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Layout Style Selector -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3.5 space-y-2.5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Layout-Variante</label>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="setLayoutStyle('technical')" id="layout-btn-technical" class="p-2 rounded-lg border border-orange-500 bg-slate-800 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white">Technisch DIN</div>
-                                <div class="text-[10px] text-slate-400">Standard Werkstatt</div>
-                            </button>
-                            <button type="button" onclick="setLayoutStyle('compact')" id="layout-btn-compact" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white">Kompakt / Schmal</div>
-                                <div class="text-[10px] text-slate-400">Flache Schubladen</div>
-                            </button>
-                            <button type="button" onclick="setLayoutStyle('banner')" id="layout-btn-banner" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white">Kopfzeilen-Banner</div>
-                                <div class="text-[10px] text-slate-400">Farbige Titelzeile</div>
-                            </button>
-                            <button type="button" onclick="setLayoutStyle('square')" id="layout-btn-square" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white">Quadrat / Großbox</div>
-                                <div class="text-[10px] text-slate-400">Ideal für 60×60 / 90×90</div>
-                            </button>
-                            <button type="button" onclick="setLayoutStyle('freeform')" id="layout-btn-freeform" class="col-span-2 p-2.5 rounded-lg border border-emerald-500/50 bg-emerald-950/30 hover:bg-emerald-900/40 text-left transition flex items-center justify-between cursor-pointer">
-                                <div>
-                                    <div class="text-xs font-extrabold text-emerald-400">✥ Frei positionieren (Drag & Drop Editor)</div>
-                                    <div class="text-[10px] text-slate-300">Alle Texte, Symbole & Bilder direkt in der Vorschau verschieben</div>
-                                </div>
-                                <span class="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">FREI</span>
-                            </button>
-                        </div>
-
-                        <!-- Freeform Element Inspector (Shown when 'freeform' is active) -->
-                        <div id="freeform-inspector-panel" class="hidden mt-2 p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-extrabold uppercase text-emerald-400">Element-Inspektor: <span id="free-selected-name" class="text-white">Hauptmaß</span></span>
-                                <button type="button" onclick="resetFreeLayoutPositions()" class="text-[10px] text-slate-300 hover:text-white underline cursor-pointer">Reset</button>
-                            </div>
-
-                            <div id="freeform-element-pills" class="flex flex-wrap gap-1">
-                                <!-- Populated dynamically -->
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-2 rounded-lg border border-slate-700">
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400">
-                                        <span>X</span>
-                                        <span id="lbl-free-x" class="font-mono text-white">6%</span>
-                                    </div>
-                                    <input type="range" id="rng-free-x" min="0" max="94" value="6" oninput="onFreeInspectorChange()" class="w-full accent-emerald-500 cursor-pointer">
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400">
-                                        <span>Y</span>
-                                        <span id="lbl-free-y" class="font-mono text-white">6%</span>
-                                    </div>
-                                    <input type="range" id="rng-free-y" min="0" max="90" value="6" oninput="onFreeInspectorChange()" class="w-full accent-emerald-500 cursor-pointer">
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[10px] text-slate-400">
-                                        <span>Größe</span>
-                                        <span id="lbl-free-scale" class="font-mono text-orange-400">100%</span>
-                                    </div>
-                                    <input type="range" id="rng-free-scale" min="40" max="220" value="100" oninput="onFreeInspectorChange()" class="w-full accent-orange-500 cursor-pointer">
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2">
-                                <label class="flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
-                                    <input type="checkbox" id="chk-free-visible" checked onchange="onFreeInspectorChange()" class="accent-emerald-500 rounded">
-                                    <span>Element sichtbar</span>
-                                </label>
-                                <button type="button" onclick="applyFreeLayoutToAllOnSheet()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 text-[10px] font-extrabold transition cursor-pointer">
-                                    Anordnung auf Bogen übertragen
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Font & Typography Controls -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Schriftart & Typografie</label>
-                            <button type="button" onclick="applyFontToAllOnSheet()" class="text-[10px] font-bold text-orange-400 hover:underline cursor-pointer">
-                                Auf Bogen anwenden
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-1.5" id="font-preset-grid">
-                            <button type="button" onclick="setFontPreset('inter')" id="font-btn-inter" class="p-2 rounded-lg border border-orange-500 bg-slate-800 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white">Standard DIN</div>
-                                <div class="text-[10px] text-slate-400">Inter + JetBrains Mono</div>
-                            </button>
-                            <button type="button" onclick="setFontPreset('condensed')" id="font-btn-condensed" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white" style="font-family: 'Barlow Condensed', sans-serif;">DIN ENGSCHRIFT</div>
-                                <div class="text-[10px] text-slate-400">Ideal für lange Wörter</div>
-                            </button>
-                            <button type="button" onclick="setFontPreset('oswald')" id="font-btn-oswald" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white" style="font-family: 'Oswald', sans-serif;">INDUSTRIE BLOCK</div>
-                                <div class="text-[10px] text-slate-400">Plakativ & fett</div>
-                            </button>
-                            <button type="button" onclick="setFontPreset('chakra')" id="font-btn-chakra" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white" style="font-family: 'Chakra Petch', sans-serif;">MASCHINENBAU</div>
-                                <div class="text-[10px] text-slate-400">Kantig / Tech</div>
-                            </button>
-                            <button type="button" onclick="setFontPreset('mono')" id="font-btn-mono" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white font-mono">KOMPLETT MONO</div>
-                                <div class="text-[10px] text-slate-400">JetBrains Mono</div>
-                            </button>
-                            <button type="button" onclick="setFontPreset('cad')" id="font-btn-cad" class="p-2 rounded-lg border border-slate-700 bg-slate-900/60 text-left transition cursor-pointer">
-                                <div class="text-xs font-bold text-white" style="font-family: 'Share Tech Mono', monospace;">CAD / GRAVUR</div>
-                                <div class="text-[10px] text-slate-400">Technische Beschriftung</div>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                    <span>Schriftgröße</span>
-                                    <span id="lbl-font-scale" class="font-mono text-orange-400">100%</span>
-                                </div>
-                                <input type="range" id="rng-font-scale" min="75" max="135" value="100" oninput="updateLiveLabel()" class="w-full accent-orange-500 cursor-pointer">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">Schreibweise</label>
-                                <select id="sel-title-case" onchange="updateLiveLabel()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white font-semibold">
-                                    <option value="uppercase" selected>GROSSBUCHSTABEN</option>
-                                    <option value="normal">Normal (Wie getippt)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Cut Marks & Border -->
-                    <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-300">Schnittmarken & Rahmen</span>
-                        <select id="sel-border-mode" onchange="renderPrintSheet(); updateLiveLabel();" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
-                            <option value="solid-cut" selected>Rahmen + Schnittlinien</option>
-                            <option value="solid">Nur Etikettenrahmen</option>
-                            <option value="none">Ohne Rahmen</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- LIVE LABEL PREVIEW & ADD TO SHEET FOOTER -->
-            <div class="bg-slate-950 border-t border-slate-800 p-3.5 shrink-0 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Live-Vorschau</span>
-                    </span>
-                    <div class="flex items-center gap-2">
-                        <span id="lbl-drag-hint" class="hidden text-[10px] font-bold text-emerald-400">✥ Elemente ziehbar</span>
-                        <span id="lbl-preview-dims" class="text-[11px] font-mono font-bold text-orange-400 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded-md">55 × 20 mm</span>
-                    </div>
-                </div>
-
-                <!-- Auto-scaled Live Preview Stage -->
-                <div id="live-preview-stage" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl flex items-center justify-center overflow-hidden relative" style="height: 112px; background-image: radial-gradient(#334155 1px, transparent 1px); background-size: 12px 12px;">
-                    <div id="live-label-preview-container" class="origin-center shadow-2xl transition-transform duration-150">
-                        <!-- Live label rendered here -->
-                    </div>
-                </div>
-
-                <!-- Edit Mode Banner (Shown when editing an existing label from the A4 sheet) -->
-                <div id="editing-sheet-banner" class="hidden flex items-center justify-between gap-2 bg-sky-950/80 border border-sky-500/50 rounded-lg px-2.5 py-1.5">
-                    <span class="text-[11px] font-bold text-sky-300 truncate">✎ Bearbeite Etikett <span id="lbl-editing-idx" class="font-mono text-white">#1</span></span>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="updateEditedSheetItem()" class="px-2.5 py-1 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10.5px] font-extrabold transition cursor-pointer">
-                            Änderung übernehmen
-                        </button>
-                        <button type="button" onclick="cancelSheetEdit()" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10.5px] font-bold transition cursor-pointer" title="Bearbeitungsmodus beenden">
-                            ✕
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Add to A4 Sheet Controls -->
-                <div class="flex items-center gap-2">
-                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
-                        <span class="px-2 text-[11px] font-bold text-slate-400">Anzahl:</span>
-                        <select id="sel-add-qty" class="bg-slate-900 text-white text-xs font-mono font-bold py-2 pr-2 outline-none cursor-pointer">
-                            <option value="1" selected>1×</option>
-                            <option value="2">2×</option>
-                            <option value="4">4×</option>
-                            <option value="6">6×</option>
-                            <option value="8">8×</option>
-                            <option value="12">12×</option>
-                        </select>
-                    </div>
-
-                    <button type="button" onclick="addCurrentLabelToSheet()" class="flex-1 py-2 px-3 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-orange-500/20 transition cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        <span>Auf A4-Druckbogen legen</span>
-                    </button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- RIGHT COLUMN: DIN A4 PRINT SHEET VIEWPORT -->
-        <main id="sheet-viewport" class="flex-1 bg-slate-950 overflow-auto p-4 sm:p-6 flex flex-col items-center lg:h-[calc(100vh-57px)]">
-            
-            <!-- Sheet Toolbar -->
-            <div class="no-print w-full max-w-[210mm] mb-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2">
-                <div class="flex items-center gap-3 text-xs">
-                    <span class="font-bold text-white">DIN A4 Druckbogen</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 font-mono text-[11px] text-orange-400">
-                        <span id="lbl-sheet-count">0</span> Etiketten
-                    </span>
-                    <span class="hidden md:inline text-[10px] text-slate-400" title="Im Druckdialog: Skalierung 100 % / Tatsächliche Größe, Kopf- und Fußzeilen ausschalten">Druck: 100 % · ohne Kopf-/Fußzeilen</span>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <div class="hidden sm:flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px]">
-                        <span class="text-slate-400">Zoom:</span>
-                        <button type="button" onclick="adjustSheetZoom(-0.1)" class="px-1.5 text-slate-300 hover:text-white font-bold cursor-pointer">−</button>
-                        <span id="lbl-sheet-zoom" class="font-mono text-slate-200 w-9 text-center">100%</span>
-                        <button type="button" onclick="adjustSheetZoom(0.1)" class="px-1.5 text-slate-300 hover:text-white font-bold cursor-pointer">+</button>
-                    </div>
-
-                    <button type="button" onclick="fillRestOfPageWithCurrent()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition cursor-pointer" title="Aktuelles Etikett mehrfach hinzufügen">
-                        +6 Kopien
-                    </button>
-
-                    <button type="button" id="btn-clear-sheet" onclick="handleClearSheetClick()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/60 text-[11px] font-semibold text-red-300 transition cursor-pointer">
-                        Bogen leeren
-                    </button>
-                </div>
-            </div>
-
-            <!-- A4 Sheet Container -->
-            <div id="sheet-scale-container" class="origin-top transition-transform duration-150">
-                <div id="a4-print-sheet" class="a4-sheet cut-marks-grid">
-                    <div id="sheet-labels-grid" class="flex flex-wrap content-start" style="gap: 1.5mm;">
-                        <!-- Printed labels rendered here -->
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- BATCH SERIES MODAL (SCHNELL-SERIE FÜR KOMPLETTE MASSREIHEN)           -->
-    <!-- ===================================================================== -->
-    <div id="batch-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div>
-                    <h2 class="text-base font-extrabold text-white">Schnell-Serie (Maßreihe erstellen)</h2>
-                    <p class="text-xs text-slate-400">Erzeugt für das aktuelle Bauteil & Gewinde alle gewählten Längen auf einmal.</p>
-                </div>
-                <button type="button" onclick="closeBatchModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">✕</button>
-            </div>
-
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase text-slate-300">Längen (mm) auswählen:</span>
-                    <div class="flex gap-2 text-[11px]">
-                        <button type="button" onclick="toggleAllBatchLengths(true)" class="text-orange-400 hover:underline cursor-pointer">Alle</button>
-                        <button type="button" onclick="toggleAllBatchLengths(false)" class="text-slate-400 hover:underline cursor-pointer">Keine</button>
-                    </div>
-                </div>
-                <div id="batch-lengths-grid" class="grid grid-cols-5 gap-1.5">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between bg-slate-800/60 border border-slate-700 rounded-xl p-3">
-                <span class="text-xs font-semibold text-slate-300">Kopien pro Länge:</span>
-                <select id="sel-batch-copies" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white">
-                    <option value="1" selected>1 Etikett pro Länge</option>
-                    <option value="2">2 Etiketten pro Länge</option>
-                    <option value="3">3 Etiketten pro Länge</option>
-                </select>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeBatchModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">Abbrechen</button>
-                <button type="button" onclick="executeBatchGeneration()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-xs font-extrabold cursor-pointer">Maßreihe auf Bogen legen</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SVG EXPORT MODAL (LightBurn / Inkscape) -->
-    <div id="svg-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div>
-                    <h2 class="text-base font-extrabold text-white">SVG-Export (LightBurn / Inkscape)</h2>
-                    <p class="text-xs text-slate-400">Echte Vektoren in Millimetern – Texte, DIN-Grafik, Antrieb, QR- und Barcode.</p>
-                </div>
-                <button type="button" onclick="closeSvgModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">✕</button>
-            </div>
-
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Umfang</label>
-                    <select id="sel-svg-scope" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
-                        <option value="current" selected>Aktuelles Etikett (Live-Vorschau)</option>
-                        <option value="sheet">Ganzer A4-Bogen (alle Etiketten wie beim Druck angeordnet)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Modus</label>
-                    <select id="sel-svg-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
-                        <option value="laser" selected>Laser: Gravur schwarz · Schnittkontur rot</option>
-                        <option value="color">Farbig wie Vorschau (Inkscape, Plotter, Farbdruck)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Schrift</label>
-                    <select id="sel-svg-text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
-                        <option value="paths" selected>In Pfade umwandeln (empfohlen – keine Schriften nötig)</option>
-                        <option value="text">Als bearbeitbarer Text (Schriften müssen installiert sein)</option>
-                    </select>
-                </div>
-                <div class="text-[11px] text-slate-400 bg-slate-800/60 border border-slate-700 rounded-lg p-2.5 leading-relaxed">
-                    <b class="text-slate-200">LightBurn-Ebenen:</b> <span class="font-mono">00</span> Schwarz = Flächen &amp; Text (<i>Füllen</i>),
-                    <span class="font-mono text-sky-400">01</span> Blau = Grafik-Linien (<i>Linie</i>),
-                    <span class="font-mono text-red-400">02</span> Rot = Außenkontur (<i>Linie</i>, schneiden).
-                    Heller Text auf dunklen Flächen (Banner, Marke, Lagerort) wird als Aussparung exportiert.
-                    Für die Pfad-Umwandlung werden die Schriftdateien einmalig aus dem Internet geladen.
-                </div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-1">
-                <button type="button" onclick="closeSvgModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">Abbrechen</button>
-                <button type="button" id="btn-svg-export" onclick="runSvgExport()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-slate-950 text-xs font-extrabold cursor-pointer">SVG speichern</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast-notification" class="no-print fixed bottom-4 right-4 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none">
-        <div class="bg-slate-900 border border-orange-500/60 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-            <span id="toast-message">Gespeichert</span>
-        </div>
-    </div>
+<body class="ui">
+<header id="top"><b>EtikettenGenerator</b>
+<nav id="menu" aria-label="Projekt">
+  <button type="button" onclick="openBatchModal()" title="Für das aktuelle Bauteil mehrere Längen auf einmal anlegen">Schnell-Serie</button>
+  <button type="button" onclick="exportProjectJson()" title="Projekt als JSON-Datei speichern">Speichern</button>
+  <label class="btn" title="Projekt aus JSON-Datei laden" onclick="return openProjectFilePicker(event)">Laden<input type="file" accept=".json,application/json" onchange="importProjectJson(event)"></label>
+  <button type="button" onclick="document.getElementById('more-info').scrollIntoView({behavior:'smooth'})">Anleitung</button>
+</nav>
+<div id="hist"><button type="button" id="undo" onclick="undoHistory()" aria-label="Rückgängig" title="Rückgängig (Strg+Z)" disabled>↶</button><button type="button" id="redo" onclick="redoHistory()" aria-label="Wiederholen" title="Wiederholen (Strg+Y)" disabled>↷</button></div>
+</header>
+<div id="title"><h1>Etiketten für Schrauben und Kleinteile</h1><p>Etikett gestalten, auf den A4-Bogen legen, drucken oder als SVG lasern</p></div>
+
+<main id="main-workspace">
+<aside>
+<nav id="tabs" aria-label="Schritte">
+  <button type="button" id="btn-tab-fastener" onclick="switchTab('tab-fastener')" aria-current="step">Bauteil</button>
+  <button type="button" id="btn-tab-brand" onclick="switchTab('tab-brand')">Marke &amp; Antrieb</button>
+  <button type="button" id="btn-tab-media" onclick="switchTab('tab-media')">Bild &amp; Code</button>
+  <button type="button" id="btn-tab-layout" onclick="switchTab('tab-layout')">Format</button>
+</nav>
+<div id="panel">
+
+<!-- 1: Bauteil -->
+<section id="tab-fastener">
+  <h2>Bauteil und Maße</h2>
+  <p>Kopfform wählen, Gewinde und Länge eintragen. Rechts siehst du das Etikett sofort.</p>
+  <div id="fastener-grid" class="tiles"></div>
+  <h3>Maße</h3>
+  <label class="f">Gewinde / Ø<input type="text" id="inp-diameter" value="M5" oninput="updateLiveLabel()" placeholder="z. B. M5 oder 4,5"></label>
+  <div class="chips" id="diameter-chips"></div>
+  <label class="f">Länge (mm)<input type="text" id="inp-length" value="20" oninput="updateLiveLabel()" placeholder="leer = ohne"></label>
+  <div class="chips" id="length-chips"></div>
+  <h3>Beschriftung <button type="button" class="link" onclick="shortenCurrentTitle()" title="Lange Endungen wie -schraube auf -schr. verkürzen">Kurzform (-schr.)</button></h3>
+  <label class="f wide">Bezeichnung<input type="text" id="inp-title" value="Zylinderkopfschraube" oninput="updateLiveLabel()" placeholder="z. B. Spanplattenschraube" maxlength="300"></label>
+  <label class="f wide">Norm / Material<input type="text" id="inp-subtitle" value="DIN 912 · Edelstahl A2" oninput="updateLiveLabel()" placeholder="z. B. DIN 912 · A2" maxlength="300"></label>
+  <div class="chips">
+    <button type="button" onclick="appendSubtitle('Edelstahl A2')">A2</button>
+    <button type="button" onclick="appendSubtitle('Edelstahl A4')">A4</button>
+    <button type="button" onclick="appendSubtitle('Verzinkt 8.8')">Verzinkt 8.8</button>
+    <button type="button" onclick="appendSubtitle('Schwarz 10.9')">10.9</button>
+    <button type="button" onclick="appendSubtitle('Teilgewinde')">Teilgewinde</button>
+    <button type="button" onclick="appendSubtitle('Vollgewinde')">Vollgewinde</button>
+  </div>
+  <h3>Farb-Kennstreifen</h3>
+  <div class="swatches" id="color-swatches" role="group" aria-label="Farbe des Kennstreifens"></div>
+</section>
+
+<!-- 2: Marke & Antrieb -->
+<section id="tab-brand" class="hidden">
+  <h2>Marke und Antrieb</h2>
+  <p>Hersteller-Badge und Antrieb (Torx, Inbus …) erscheinen oben rechts auf dem Etikett.</p>
+  <h3>Hersteller</h3>
+  <div id="brand-grid" class="tiles t3"></div>
+  <div id="custom-brand-inputs" class="hidden">
+    <label class="f wide">Eigener Name<input type="text" id="inp-custom-brand" placeholder="Markenname" oninput="onCustomBrandChange()" maxlength="40"></label>
+    <label class="f">Markenfarbe<input type="color" id="inp-custom-brand-color" value="#ea580c" oninput="onCustomBrandChange()"></label>
+  </div>
+  <label class="f">Darstellung<select id="sel-brand-style" onchange="updateLiveLabel()">
+    <option value="color" selected>Farbiges Badge</option>
+    <option value="bw-solid">Schwarz (Thermodruck)</option>
+    <option value="bw-outline">Schwarzer Rahmen</option>
+    <option value="hidden">Ausgeblendet</option>
+  </select></label>
+  <label class="f r">Badge-Größe<output id="lbl-brand-scale">115%</output><input type="range" id="rng-brand-scale" min="80" max="180" value="115" oninput="updateLiveLabel()"></label>
+  <label class="c">Markenfarbe für den Kennstreifen übernehmen<input type="checkbox" id="chk-brand-sync-color" checked onchange="onBrandSyncColorToggle()"></label>
+  <div id="brand-series-container" class="hidden">
+    <p>Produktlinie antippen, um sie als Zusatzinfo zu übernehmen:</p>
+    <div id="brand-series-chips" class="chips"></div>
+  </div>
+  <h3>Antrieb</h3>
+  <div id="drive-grid" class="tiles t3"></div>
+  <label class="f">Antriebsgröße<input type="text" id="inp-drive-size" value="TX25" oninput="updateLiveLabel()" placeholder="z. B. TX20, SW10" maxlength="40"></label>
+  <div class="chips">
+    <button type="button" onclick="setDriveSize('TX10')">TX10</button>
+    <button type="button" onclick="setDriveSize('TX15')">TX15</button>
+    <button type="button" onclick="setDriveSize('TX20')">TX20</button>
+    <button type="button" onclick="setDriveSize('TX25')">TX25</button>
+    <button type="button" onclick="setDriveSize('TX30')">TX30</button>
+    <button type="button" onclick="setDriveSize('T20+')">T20+</button>
+    <button type="button" onclick="setDriveSize('AW20')">AW20</button>
+    <button type="button" onclick="setDriveSize('SW8')">SW8</button>
+    <button type="button" onclick="setDriveSize('SW10')">SW10</button>
+    <button type="button" onclick="setDriveSize('SW13')">SW13</button>
+    <button type="button" onclick="setDriveSize('PZ2')">PZ2</button>
+    <button type="button" onclick="setDriveSize('PH2')">PH2</button>
+  </div>
+  <label class="f">Position<select id="sel-drive-pos" onchange="updateLiveLabel()">
+    <option value="auto" selected>Automatisch</option>
+    <option value="top">Immer oben rechts</option>
+    <option value="bottom">Immer unten</option>
+  </select></label>
+  <label class="f r">Größe Symbol und Text<output id="lbl-drive-scale">100%</output><input type="range" id="rng-drive-scale" min="60" max="150" value="100" oninput="updateLiveLabel()"></label>
+  <div class="row"><button type="button" onclick="applyBrandAndDriveToAllOnSheet()">Marke und Antrieb auf ganzen Bogen übertragen</button></div>
+</section>
+
+<!-- 3: Bild & Code -->
+<section id="tab-media" class="hidden">
+  <h2>Bilder und Codes</h2>
+  <p>Eigene Fotos oder Zeichnungen aufs Etikett setzen, dazu QR-Code, Barcode und Lagerplatz.</p>
+  <h3>Grafik auf dem Etikett</h3>
+  <div class="seg" role="group" aria-label="Grafik">
+    <button type="button" id="gfx-btn-svg" onclick="setGraphicMode('svg')">Nur DIN-Grafik</button>
+    <button type="button" id="gfx-btn-custom" onclick="setGraphicMode('custom')">Nur eigene Bilder</button>
+    <button type="button" id="gfx-btn-both" onclick="setGraphicMode('both')" aria-pressed="true">Beides</button>
+  </div>
+  <h3><span>Eigene Bilder (<span id="lbl-custom-img-count">0</span>)</span> <button type="button" class="link hidden" id="btn-remove-img" onclick="removeAllCustomImages()">Alle löschen</button></h3>
+  <div id="dropzone-area" class="dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" onclick="document.getElementById('inp-image-upload').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+    <input type="file" id="inp-image-upload" accept="image/*" multiple onchange="handleFileSelect(event)" class="hidden">
+    Bilder wählen, hierher ziehen oder mit Strg+V einfügen
+    <small>Jedes Bild lässt sich in der Vorschau mit der Maus verschieben</small>
+  </div>
+  <div id="custom-images-gallery-wrapper" class="hidden">
+    <div id="custom-images-gallery" class="gallery"></div>
+  </div>
+  <div id="image-filter-controls" class="hidden inspector">
+    <h4><span>Bild: <span id="lbl-selected-img-name">Bild 1</span></span></h4>
+    <label class="f">Darstellung<select id="sel-img-filter" onchange="updateImageProcessing()">
+      <option value="bw-threshold" selected>Schwarz-weiß (Thermodruck)</option>
+      <option value="grayscale">Graustufen</option>
+      <option value="original">Originalfarben</option>
+    </select></label>
+    <label class="f r">Position X<output id="lbl-img-x">12%</output><input type="range" id="rng-img-x" min="-10" max="92" value="12" oninput="onCustomImageTransformChange()"></label>
+    <label class="f r">Position Y<output id="lbl-img-y">14%</output><input type="range" id="rng-img-y" min="-10" max="90" value="14" oninput="onCustomImageTransformChange()"></label>
+    <label class="f r">Größe<output id="lbl-img-scale">100%</output><input type="range" id="rng-img-scale" min="25" max="240" value="100" oninput="onCustomImageTransformChange()"></label>
+    <label class="f">Schwellenwert / Kontrast<input type="range" id="rng-img-threshold" min="40" max="220" value="145" oninput="updateImageProcessing()"></label>
+    <label class="c">Invertieren<input type="checkbox" id="chk-img-invert" onchange="updateImageProcessing()"></label>
+    <div class="row"><button type="button" onclick="applyCustomImagesToAllOnSheet()">Bilder und Positionen auf ganzen Bogen übertragen</button></div>
+  </div>
+  <h3>QR-Code, Barcode und Lagerplatz</h3>
+  <label class="f">Code<select id="sel-code-type" onchange="updateLiveLabel()">
+    <option value="none" selected>Kein Code</option>
+    <option value="qr">QR-Code</option>
+    <option value="barcode">Barcode (Code 128)</option>
+  </select></label>
+  <label class="f wide">Inhalt<input type="text" id="inp-code-value" value="" oninput="updateLiveLabel()" placeholder="leer = aus Maß und Bezeichnung" maxlength="1000"></label>
+  <p>Artikelnummer, EAN oder Nachbestell-Link. Für Barcodes kurze Nummern nehmen, lange Texte werden zu schmal zum Scannen.</p>
+  <label class="f r">Code-Größe<output id="lbl-code-scale">100%</output><input type="range" id="rng-code-scale" min="70" max="170" value="100" oninput="updateLiveLabel()"></label>
+  <label class="f">Lagerplatz<input type="text" id="inp-location" value="" oninput="updateLiveLabel()" placeholder="z. B. R1-F14" maxlength="40"></label>
+</section>
+
+<!-- 4: Format & Stil -->
+<section id="tab-layout" class="hidden">
+  <h2>Format und Stil</h2>
+  <p>Größe passend zu Box oder Schublade wählen, dann Layout und Schrift.</p>
+  <h3>Etikettgröße <button type="button" class="link" onclick="applySizeToAllOnSheet(false)">Auf Bogen anwenden</button></h3>
+  <label class="f">Breite (mm)<input type="number" id="inp-width" value="55" min="15" max="200" step="1" oninput="onDimensionInputChange()"></label>
+  <label class="f">Höhe (mm)<input type="number" id="inp-height" value="20" min="8" max="200" step="1" oninput="onDimensionInputChange()"></label>
+  <div class="tiles t3">
+    <button type="button" class="tile opt" onclick="applySizePreset(38, 12, 'compact')">Gridfinity<small>38 × 12 mm</small></button>
+    <button type="button" class="tile opt" onclick="applySizePreset(45, 15, 'technical')">Kleinteilemagazin<small>45 × 15 mm</small></button>
+    <button type="button" class="tile opt" onclick="applySizePreset(55, 20, 'technical')">Sichtlagerkasten<small>55 × 20 mm</small></button>
+    <button type="button" class="tile opt" onclick="applySizePreset(70, 30, 'banner')">Eurobox<small>70 × 30 mm</small></button>
+    <button type="button" class="tile opt" onclick="applySizePreset(60, 60, 'square')">Quadrat<small>60 × 60 mm</small></button>
+    <button type="button" class="tile opt" onclick="applySizePreset(90, 90, 'square')">Großbox<small>90 × 90 mm</small></button>
+  </div>
+  <label class="c">Größe und Stil immer auf alle Etiketten des Bogens anwenden<input type="checkbox" id="chk-sync-all-sizes" onchange="saveQueueToLocalStorage()"></label>
+  <h3>Layout</h3>
+  <div class="tiles t2">
+    <button type="button" class="tile opt" id="layout-btn-technical" onclick="setLayoutStyle('technical')" aria-pressed="true">Technisch<small>Standard für die Werkstatt</small></button>
+    <button type="button" class="tile opt" id="layout-btn-compact" onclick="setLayoutStyle('compact')">Kompakt<small>Flache Schubladen</small></button>
+    <button type="button" class="tile opt" id="layout-btn-banner" onclick="setLayoutStyle('banner')">Kopfzeile<small>Farbige Titelzeile</small></button>
+    <button type="button" class="tile opt" id="layout-btn-square" onclick="setLayoutStyle('square')">Quadrat<small>Für 60 × 60 und 90 × 90</small></button>
+    <button type="button" class="tile opt wide2" id="layout-btn-freeform" onclick="setLayoutStyle('freeform')">Frei anordnen<small>Texte, Symbole und Bilder in der Vorschau verschieben</small></button>
+  </div>
+  <div id="freeform-inspector-panel" class="hidden inspector">
+    <h4><span>Element: <span id="free-selected-name">Hauptmaß</span></span><button type="button" class="link" onclick="resetFreeLayoutPositions()">Zurücksetzen</button></h4>
+    <div id="freeform-element-pills" class="chips"></div>
+    <label class="f r">X<output id="lbl-free-x">6%</output><input type="range" id="rng-free-x" min="0" max="94" value="6" oninput="onFreeInspectorChange()"></label>
+    <label class="f r">Y<output id="lbl-free-y">6%</output><input type="range" id="rng-free-y" min="0" max="90" value="6" oninput="onFreeInspectorChange()"></label>
+    <label class="f r">Größe<output id="lbl-free-scale">100%</output><input type="range" id="rng-free-scale" min="40" max="220" value="100" oninput="onFreeInspectorChange()"></label>
+    <label class="c">Element sichtbar<input type="checkbox" id="chk-free-visible" checked onchange="onFreeInspectorChange()"></label>
+    <div class="row"><button type="button" onclick="applyFreeLayoutToAllOnSheet()">Anordnung auf ganzen Bogen übertragen</button></div>
+  </div>
+  <h3>Schrift <button type="button" class="link" onclick="applyFontToAllOnSheet()">Auf Bogen anwenden</button></h3>
+  <div class="tiles t2">
+    <button type="button" class="tile opt" id="font-btn-inter" onclick="setFontPreset('inter')" aria-pressed="true"><span style="font-family:Inter,sans-serif;font-weight:700">Standard</span><small>Inter + JetBrains Mono</small></button>
+    <button type="button" class="tile opt" id="font-btn-condensed" onclick="setFontPreset('condensed')"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">ENGSCHRIFT</span><small>Für lange Wörter</small></button>
+    <button type="button" class="tile opt" id="font-btn-oswald" onclick="setFontPreset('oswald')"><span style="font-family:Oswald,sans-serif;font-weight:700">INDUSTRIE</span><small>Plakativ und fett</small></button>
+    <button type="button" class="tile opt" id="font-btn-chakra" onclick="setFontPreset('chakra')"><span style="font-family:'Chakra Petch',sans-serif;font-weight:700">MASCHINENBAU</span><small>Kantig</small></button>
+    <button type="button" class="tile opt" id="font-btn-mono" onclick="setFontPreset('mono')"><span style="font-family:'JetBrains Mono',monospace;font-weight:700">MONO</span><small>JetBrains Mono</small></button>
+    <button type="button" class="tile opt" id="font-btn-cad" onclick="setFontPreset('cad')"><span style="font-family:'Share Tech Mono',monospace">CAD / GRAVUR</span><small>Technische Beschriftung</small></button>
+  </div>
+  <label class="f r">Schriftgröße<output id="lbl-font-scale">100%</output><input type="range" id="rng-font-scale" min="75" max="135" value="100" oninput="updateLiveLabel()"></label>
+  <label class="f">Schreibweise<select id="sel-title-case" onchange="updateLiveLabel()">
+    <option value="uppercase" selected>GROSSBUCHSTABEN</option>
+    <option value="normal">Wie getippt</option>
+  </select></label>
+  <h3>Rahmen</h3>
+  <label class="f">Rahmen und Schnittlinien<select id="sel-border-mode" onchange="renderPrintSheet(); updateLiveLabel();">
+    <option value="solid-cut" selected>Rahmen + Schnittlinien</option>
+    <option value="solid">Nur Rahmen</option>
+    <option value="none">Ohne Rahmen</option>
+  </select></label>
+  <h3>Eigene Etikettenform (SVG) <button type="button" class="link hidden" id="btn-clear-svg-shape" onclick="clearCustomShapeSvg()">Entfernen</button></h3>
+  <div id="svg-shape-dropzone" class="dropzone" ondragover="handleSvgShapeDragOver(event)" ondragleave="handleSvgShapeDragLeave(event)" ondrop="handleSvgShapeDrop(event)" onclick="document.getElementById('inp-svg-shape-upload').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+    <input type="file" id="inp-svg-shape-upload" accept=".svg,image/svg+xml" onchange="handleSvgShapeFileSelect(event)" class="hidden">
+    SVG-Datei mit der Etikettenkontur laden
+    <small id="lbl-active-svg-shape">Keine Kontur aktiv – Maße werden aus der Datei gelesen</small>
+  </div>
+  <div id="svg-shape-controls" class="hidden">
+    <label class="f">Verwendung<select id="sel-svg-shape-mode" onchange="onSvgShapeSettingsChange()">
+      <option value="contour" selected>Schnittkontur / Rahmen</option>
+      <option value="background">Hintergrund</option>
+      <option value="off">Ausgeblendet</option>
+    </select></label>
+    <label class="f r">Deckkraft<output id="lbl-svg-shape-opacity">100%</output><input type="range" id="rng-svg-shape-opacity" min="15" max="100" value="100" oninput="onSvgShapeSettingsChange()"></label>
+  </div>
+  <div id="custom-svg-presets-list" class="hidden chips"></div>
+</section>
+</div>
+<div id="bar"><button type="button" id="reset" class="link" onclick="resetEditorLabel()" title="Eingaben im Editor auf Anfang, der Bogen bleibt">Zurücksetzen</button><span id="stepinfo">Schritt 1 von 4</span><button type="button" id="prev" onclick="goStep(-1)">‹ Zurück</button><button type="button" id="next" class="go" onclick="goStep(1)">Weiter ›</button><button type="button" id="take" class="go hidden" onclick="addCurrentLabelToSheet()">Auf Bogen legen ›</button></div>
+</aside>
+
+<section class="stage" id="sheet-stage" aria-label="Vorschau und Druckbogen">
+  <div id="tool">
+    <button type="button" class="go" onclick="printSheet()">A4-Bogen drucken</button>
+    <button type="button" class="go" onclick="openSvgModal()" title="Als SVG für LightBurn oder Inkscape speichern">SVG / Laser</button>
+  </div>
+  <div class="pvhead"><span>Vorschau <span id="lbl-drag-hint" class="hidden">· Elemente mit der Maus verschiebbar</span></span><span id="lbl-preview-dims">55 × 20 mm</span></div>
+  <div id="live-preview-stage" style="height:112px"><div id="live-label-preview-container"></div></div>
+  <div id="editing-sheet-banner" class="editbar hidden">
+    <span>Du bearbeitest Etikett <b id="lbl-editing-idx">#1</b> vom Bogen</span>
+    <button type="button" class="go" onclick="updateEditedSheetItem()">Änderung übernehmen</button>
+    <button type="button" onclick="cancelSheetEdit()">Abbrechen</button>
+  </div>
+  <div id="addrow">
+    <label>Anzahl<select id="sel-add-qty">
+      <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option><option value="8">8×</option><option value="12">12×</option>
+    </select></label>
+    <button type="button" class="go" onclick="addCurrentLabelToSheet()">Auf A4-Bogen legen</button>
+  </div>
+  <div class="sheethead">
+    <b>A4-Bogen</b><span class="cnt"><span id="lbl-sheet-count">0</span> Etiketten</span>
+    <span class="sp"></span>
+    <span class="zoom" role="group" aria-label="Zoom"><button type="button" onclick="adjustSheetZoom(-0.1)" aria-label="Verkleinern">−</button><span id="lbl-sheet-zoom">100%</span><button type="button" onclick="adjustSheetZoom(0.1)" aria-label="Vergrößern">+</button></span>
+    <button type="button" id="btn-clear-sheet" onclick="handleClearSheetClick()">Bogen leeren</button>
+  </div>
+  <div id="sheet-viewport">
+    <div id="sheet-scale-container"><div id="sheet-zoom-inner">
+      <div id="a4-print-sheet" class="a4-sheet cut-marks-grid">
+        <div id="sheet-labels-grid" class="flex flex-wrap content-start" style="gap: 1.5mm;"></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+</main>
+
+<section id="more-info">
+  <div><h2>So geht’s</h2><ol>
+    <li>Unter „Bauteil“ Kopfform, Gewinde und Länge wählen. Bezeichnung und Norm kannst du frei ändern.</li>
+    <li>Unter „Marke &amp; Antrieb“ Hersteller und Antrieb einstellen, unter „Bild &amp; Code“ eigene Bilder, QR-Code oder Lagerplatz.</li>
+    <li>Unter „Format“ die Größe zur Box passend wählen. Für eine ganze Reihe Längen gibt es oben die „Schnell-Serie“.</li>
+    <li>„Auf A4-Bogen legen“ und am Ende „A4-Bogen drucken“. Im Druckdialog Skalierung 100 % (tatsächliche Größe) wählen und Kopf- und Fußzeilen ausschalten.</li>
+    <li>Ein Etikett auf dem Bogen lässt sich über ✎ wieder in den Editor holen, ändern und mit „Änderung übernehmen“ zurückschreiben.</li>
+  </ol>
+  <p>Dein Stand wird im Browser gespeichert. Für ein anderes Gerät oder als Sicherung nimm „Speichern“. Für den Lasercutter gibt es „SVG / Laser“: Gravur in Schwarz, Schnittkontur in Rot.</p></div>
+  <div><h2>Dieser Bogen</h2><dl id="facts"></dl></div>
+</section>
+
+<!-- Schnell-Serie -->
+<div id="batch-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="batch-title">
+  <div class="dlg">
+    <div class="head"><div><h2 id="batch-title">Schnell-Serie</h2></div><button type="button" onclick="closeBatchModal()" aria-label="Schließen">✕</button></div>
+    <p>Legt für das aktuelle Bauteil und Gewinde alle gewählten Längen auf einmal auf den Bogen.</p>
+    <h3 style="font-size:16px;display:flex;justify-content:space-between">Längen (mm) <span><button type="button" class="link" onclick="toggleAllBatchLengths(true)">Alle</button> · <button type="button" class="link" onclick="toggleAllBatchLengths(false)">Keine</button></span></h3>
+    <div id="batch-lengths-grid" class="lens"></div>
+    <label class="f">Kopien pro Länge<select id="sel-batch-copies">
+      <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+    </select></label>
+    <div class="foot"><button type="button" onclick="closeBatchModal()">Abbrechen</button><button type="button" class="go" onclick="executeBatchGeneration()">Auf Bogen legen</button></div>
+  </div>
+</div>
+
+<!-- SVG-Export -->
+<div id="svg-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="svg-title">
+  <div class="dlg">
+    <div class="head"><div><h2 id="svg-title">SVG für Laser und Inkscape</h2></div><button type="button" onclick="closeSvgModal()" aria-label="Schließen">✕</button></div>
+    <p>Echte Vektoren in Millimetern: Texte, DIN-Grafik, Antrieb, QR- und Barcode.</p>
+    <label class="f wide">Umfang<select id="sel-svg-scope">
+      <option value="current" selected>Aktuelles Etikett (Vorschau)</option>
+      <option value="sheet">Ganzer A4-Bogen</option>
+    </select></label>
+    <label class="f wide">Modus<select id="sel-svg-mode">
+      <option value="laser" selected>Laser: Gravur schwarz, Kontur rot</option>
+      <option value="color">Farbig wie Vorschau</option>
+    </select></label>
+    <label class="f wide">Schrift<select id="sel-svg-text">
+      <option value="paths" selected>In Pfade umwandeln (empfohlen)</option>
+      <option value="text">Als Text (Schriften müssen installiert sein)</option>
+    </select></label>
+    <p class="hint"><b>LightBurn-Ebenen:</b> 00 Schwarz = Flächen und Text (Füllen), 01 Blau = Grafik-Linien (Linie), 02 Rot = Außenkontur (Linie, schneiden). Heller Text auf dunklen Flächen wird als Aussparung exportiert.</p>
+    <div class="foot"><button type="button" onclick="closeSvgModal()">Abbrechen</button><button type="button" id="btn-svg-export" class="go" onclick="runSvgExport()">SVG speichern</button></div>
+  </div>
+</div>
+
+<div id="toast-notification" role="status" aria-live="polite"><span id="toast-message"></span></div>
 
     <script>
         /**************************************************************
@@ -1632,8 +1048,17 @@
             }
             window.addEventListener('beforeprint', () => fitLabelTexts(document.getElementById('sheet-labels-grid')));
             window.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') { closeBatchModal(); closeSvgModal(); }
+                if (e.key === 'Escape') { closeBatchModal(); closeSvgModal(); return; }
+                // Strg+Z / Strg+Y – in Textfeldern bleibt das normale Rückgängig des Browsers
+                if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+                if (e.target.closest && e.target.closest('input[type=text], input[type=number], textarea, select')) return;
+                const k = e.key.toLowerCase();
+                if (k === 'z' && !e.shiftKey) { e.preventDefault(); undoHistory(); }
+                else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redoHistory(); }
             });
+            window.addEventListener('resize', () => { fitSheetZoom(); updateLiveLabel(); });
+            switchTab('tab-fastener');
+            requestAnimationFrame(fitSheetZoom);
             registerServiceWorker();
         });
 
@@ -1674,38 +1099,43 @@
             saveQueueToLocalStorage();
         }
 
+        const TAB_IDS = ['tab-fastener', 'tab-brand', 'tab-media', 'tab-layout'];
+        let currentTab = 'tab-fastener';
         function switchTab(tabId) {
-            ['tab-fastener', 'tab-brand', 'tab-media', 'tab-layout'].forEach(id => {
-                const panel = document.getElementById(id);
+            if (!TAB_IDS.includes(tabId)) return;
+            currentTab = tabId;
+            TAB_IDS.forEach(id => {
+                document.getElementById(id)?.classList.toggle('hidden', id !== tabId);
                 const btn = document.getElementById('btn-' + id);
-                if (panel) panel.classList.toggle('hidden', id !== tabId);
                 if (btn) {
-                    if (id === tabId) {
-                        btn.classList.add('bg-orange-500', 'text-slate-950');
-                        btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
-                    } else {
-                        btn.classList.remove('bg-orange-500', 'text-slate-950');
-                        btn.classList.add('text-slate-300', 'hover:bg-slate-800');
-                    }
+                    if (id === tabId) btn.setAttribute('aria-current', 'step');
+                    else btn.removeAttribute('aria-current');
                 }
             });
+            const i = TAB_IDS.indexOf(tabId);
+            const info = document.getElementById('stepinfo');
+            if (info) info.textContent = `Schritt ${i + 1} von ${TAB_IDS.length}`;
+            const prev = document.getElementById('prev');
+            if (prev) prev.disabled = i === 0;
+            document.getElementById('next')?.classList.toggle('hidden', i === TAB_IDS.length - 1);
+            document.getElementById('take')?.classList.toggle('hidden', i !== TAB_IDS.length - 1);
+            const panel = document.getElementById('panel');
+            if (panel) panel.scrollTop = 0;
+        }
+
+        function goStep(delta) {
+            const i = TAB_IDS.indexOf(currentTab) + delta;
+            if (i >= 0 && i < TAB_IDS.length) switchTab(TAB_IDS[i]);
         }
 
         function renderFastenerSelector() {
             const grid = document.getElementById('fastener-grid');
             if (!grid) return;
-            grid.innerHTML = FASTENER_CATEGORIES.map(cat => {
-                const active = currentLabel.categoryId === cat.id;
-                return `
-                    <button type="button" onclick="selectFastener('${cat.id}')"
-                        class="p-1.5 rounded-lg border text-center transition flex flex-col items-center gap-1 cursor-pointer ${active ? 'border-orange-500 bg-slate-800 shadow-md' : 'border-slate-700/80 bg-slate-900/60 hover:border-slate-500'}">
-                        <div class="w-12 h-5 bg-white rounded px-1 py-0.5 flex items-center justify-center">
-                            ${cat.svg}
-                        </div>
-                        <span class="text-[10px] font-bold leading-tight truncate w-full ${active ? 'text-orange-400' : 'text-slate-300'}">${cat.name}</span>
-                    </button>
-                `;
-            }).join('');
+            grid.innerHTML = FASTENER_CATEGORIES.map(cat => `
+                <button type="button" class="tile" onclick="selectFastener('${cat.id}')" aria-pressed="${currentLabel.categoryId === cat.id}">
+                    <span class="ico">${cat.svg}</span>
+                    <span class="nm">${escapeHtml(cat.name)}</span>
+                </button>`).join('');
         }
 
         function selectFastener(catId) {
@@ -1727,14 +1157,12 @@
             const dWrap = document.getElementById('diameter-chips');
             if (dWrap) {
                 dWrap.innerHTML = QUICK_DIAMETERS.map(d =>
-                    `<button type="button" onclick="setDiameter('${d}')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 cursor-pointer">${d}</button>`
-                ).join('');
+                    `<button type="button" onclick="setDiameter('${d}')">${d}</button>`).join('');
             }
             const lWrap = document.getElementById('length-chips');
             if (lWrap) {
                 lWrap.innerHTML = QUICK_LENGTHS.map(l =>
-                    `<button type="button" onclick="setLength('${l === 'Ohne' ? '' : l}')" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 cursor-pointer">${l}</button>`
-                ).join('');
+                    `<button type="button" onclick="setLength('${l === 'Ohne' ? '' : l}')">${l}</button>`).join('');
             }
         }
 
@@ -1773,15 +1201,10 @@
             const wrap = document.getElementById('color-swatches');
             if (!wrap) return;
             wrap.innerHTML = COLOR_SWATCHES.map(sw => {
-                const active = currentLabel.colorCode === sw.hex;
                 const bgStyle = sw.hex === 'none'
-                    ? 'background: repeating-linear-gradient(45deg, #334155, #334155 3px, #1e293b 3px, #1e293b 6px);'
+                    ? 'background: repeating-linear-gradient(45deg, #d5d9d6, #d5d9d6 3px, #fff 3px, #fff 6px);'
                     : `background-color: ${sw.hex};`;
-                return `
-                    <button type="button" onclick="selectColorCode('${sw.hex}')" title="${sw.label}"
-                        class="w-6 h-6 rounded-full border-2 transition cursor-pointer ${active ? 'border-white scale-110 shadow-lg' : 'border-slate-600 opacity-80 hover:opacity-100'}"
-                        style="${bgStyle}"></button>
-                `;
+                return `<button type="button" class="sw" onclick="selectColorCode('${sw.hex}')" title="${escapeHtml(sw.label)}" aria-label="${escapeHtml(sw.label)}" aria-pressed="${currentLabel.colorCode === sw.hex}" style="${bgStyle}"></button>`;
             }).join('');
         }
 
@@ -1794,16 +1217,11 @@
         function renderBrandSelector() {
             const grid = document.getElementById('brand-grid');
             if (!grid) return;
-            grid.innerHTML = BRAND_PRESETS.map(b => {
-                const active = currentLabel.brandId === b.id;
-                return `
-                    <button type="button" onclick="selectBrand('${b.id}')"
-                        class="p-1.5 rounded-lg border text-left transition flex items-center gap-1.5 cursor-pointer ${active ? 'border-orange-500 bg-slate-800 shadow' : 'border-slate-700/80 bg-slate-900/60 hover:border-slate-500'}">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${b.color};"></span>
-                        <span class="text-[11px] font-bold truncate ${active ? 'text-white' : 'text-slate-300'}">${b.name}</span>
-                    </button>
-                `;
-            }).join('');
+            grid.innerHTML = BRAND_PRESETS.map(b => `
+                <button type="button" class="tile flat" onclick="selectBrand('${b.id}')" aria-pressed="${currentLabel.brandId === b.id}">
+                    <span class="dot" style="background-color: ${b.color};"></span>
+                    <span class="nm">${escapeHtml(b.name)}</span>
+                </button>`).join('');
 
             const customWrap = document.getElementById('custom-brand-inputs');
             if (customWrap) {
@@ -1817,7 +1235,7 @@
                 if (brand && brand.series && brand.series.length > 0) {
                     seriesContainer.classList.remove('hidden');
                     seriesChips.innerHTML = brand.series.map((s, i) =>
-                        `<button type="button" onclick="applyBrandSeriesIdx(${i})" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-200 cursor-pointer">${escapeHtml(s)}</button>`
+                        `<button type="button" onclick="applyBrandSeriesIdx(${i})">${escapeHtml(s)}</button>`
                     ).join('');
                 } else {
                     seriesContainer.classList.add('hidden');
@@ -1883,16 +1301,11 @@
         function renderDriveSelector() {
             const grid = document.getElementById('drive-grid');
             if (!grid) return;
-            grid.innerHTML = DRIVE_TYPES.map(d => {
-                const active = currentLabel.driveId === d.id;
-                return `
-                    <button type="button" onclick="selectDrive('${d.id}')"
-                        class="p-1.5 rounded-lg border text-left transition flex items-center gap-1.5 cursor-pointer ${active ? 'border-orange-500 bg-slate-800 shadow' : 'border-slate-700/80 bg-slate-900/60 hover:border-slate-500'}">
-                        <div class="w-4 h-4 shrink-0 ${active ? 'text-orange-400' : 'text-slate-300'}">${d.svg}</div>
-                        <span class="text-[10.5px] font-bold truncate ${active ? 'text-white' : 'text-slate-300'}">${d.name}</span>
-                    </button>
-                `;
-            }).join('');
+            grid.innerHTML = DRIVE_TYPES.map(d => `
+                <button type="button" class="tile flat" onclick="selectDrive('${d.id}')" aria-pressed="${currentLabel.driveId === d.id}">
+                    <span class="dico">${d.svg}</span>
+                    <span class="nm">${escapeHtml(d.name)}</span>
+                </button>`).join('');
         }
 
         function selectDrive(driveId) {
@@ -1937,15 +1350,7 @@
         function setGraphicMode(mode) {
             currentLabel.graphicMode = mode;
             ['svg', 'custom', 'both'].forEach(m => {
-                const btn = document.getElementById('gfx-btn-' + m);
-                if (!btn) return;
-                if (m === mode) {
-                    btn.classList.add('border-orange-500', 'bg-slate-800');
-                    btn.classList.remove('border-slate-700', 'bg-slate-800/60');
-                } else {
-                    btn.classList.remove('border-orange-500', 'bg-slate-800');
-                    btn.classList.add('border-slate-700', 'bg-slate-800/60');
-                }
+                document.getElementById('gfx-btn-' + m)?.setAttribute('aria-pressed', String(m === mode));
             });
             updateLiveLabel();
         }
@@ -1953,15 +1358,7 @@
         function setFontPreset(preset) {
             currentLabel.fontPreset = preset;
             ['inter', 'condensed', 'oswald', 'chakra', 'mono', 'cad'].forEach(p => {
-                const btn = document.getElementById('font-btn-' + p);
-                if (!btn) return;
-                if (p === preset) {
-                    btn.classList.add('border-orange-500', 'bg-slate-800');
-                    btn.classList.remove('border-slate-700', 'bg-slate-900/60');
-                } else {
-                    btn.classList.remove('border-orange-500', 'bg-slate-800');
-                    btn.classList.add('border-slate-700', 'bg-slate-900/60');
-                }
+                document.getElementById('font-btn-' + p)?.setAttribute('aria-pressed', String(p === preset));
             });
             updateLiveLabel();
         }
@@ -1981,15 +1378,7 @@
         function setLayoutStyle(style, skipSheetSync = false) {
             currentLabel.layoutStyle = style;
             ['technical', 'compact', 'banner', 'square', 'freeform'].forEach(s => {
-                const btn = document.getElementById('layout-btn-' + s);
-                if (!btn) return;
-                if (s === style) {
-                    btn.classList.add('border-orange-500', 'bg-slate-800');
-                    btn.classList.remove('border-slate-700', 'bg-slate-900/60');
-                } else {
-                    btn.classList.remove('border-orange-500', 'bg-slate-800');
-                    btn.classList.add('border-slate-700', 'bg-slate-900/60');
-                }
+                document.getElementById('layout-btn-' + s)?.setAttribute('aria-pressed', String(s === style));
             });
 
             const inspector = document.getElementById('freeform-inspector-panel');
@@ -2061,19 +1450,19 @@
         function handleSvgShapeDragOver(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('svg-shape-dropzone')?.classList.add('border-sky-400', 'bg-slate-800');
+            document.getElementById('svg-shape-dropzone')?.classList.add('drop');
         }
 
         function handleSvgShapeDragLeave(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('svg-shape-dropzone')?.classList.remove('border-sky-400', 'bg-slate-800');
+            document.getElementById('svg-shape-dropzone')?.classList.remove('drop');
         }
 
         function handleSvgShapeDrop(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('svg-shape-dropzone')?.classList.remove('border-sky-400', 'bg-slate-800');
+            document.getElementById('svg-shape-dropzone')?.classList.remove('drop');
             const file = e.dataTransfer?.files?.[0];
             if (file) processSvgShapeFile(file);
         }
@@ -2317,10 +1706,7 @@
             }
             list.classList.remove('hidden');
             list.innerHTML = customSvgPresets.map(p => `
-                <button type="button" onclick="applySavedSvgPreset('${p.id}')"
-                    class="px-2 py-1 rounded bg-sky-950/60 hover:bg-sky-900 border border-sky-700/60 text-[10px] font-semibold text-sky-300 cursor-pointer">
-                    ${escapeHtml(p.name)} (${p.widthMm}×${p.heightMm}mm)
-                </button>
+                <button type="button" onclick="applySavedSvgPreset('${p.id}')" title="Gespeicherte Kontur wieder verwenden">${escapeHtml(p.name)} (${p.widthMm} × ${p.heightMm} mm)</button>
             `).join('');
         }
 
@@ -2400,19 +1786,19 @@
         function handleDragOver(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('dropzone-area')?.classList.add('border-orange-500', 'bg-slate-800');
+            document.getElementById('dropzone-area')?.classList.add('drop');
         }
 
         function handleDragLeave(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('dropzone-area')?.classList.remove('border-orange-500', 'bg-slate-800');
+            document.getElementById('dropzone-area')?.classList.remove('drop');
         }
 
         function handleDrop(e) {
             e.preventDefault();
             e.stopPropagation();
-            document.getElementById('dropzone-area')?.classList.remove('border-orange-500', 'bg-slate-800');
+            document.getElementById('dropzone-area')?.classList.remove('drop');
             if (e.dataTransfer?.files?.length) {
                 processUploadedFiles(e.dataTransfer.files);
             }
@@ -2545,24 +1931,16 @@
                 const isSelected = activeImg && img.id === activeImg.id;
                 const isVisible = img.visible !== false;
                 const thumbSrc = img.processedImageData || img.rawImageData;
+                const name = escapeHtml(img.name || ('Bild ' + (idx + 1)));
                 return `
-                    <div onclick="selectCustomImage('${img.id}')"
-                         class="p-1.5 rounded-lg border transition cursor-pointer flex flex-col gap-1 ${isSelected ? 'border-orange-500 bg-slate-900 shadow-md' : 'border-slate-700 bg-slate-900/60 hover:border-slate-500'} ${!isVisible ? 'opacity-50' : ''}">
-                        <div class="relative w-full h-11 bg-white rounded border border-slate-600 flex items-center justify-center p-0.5 overflow-hidden">
-                            <img src="${thumbSrc}" alt="Bild ${idx + 1}" class="max-w-full max-h-full object-contain" />
-                            <span class="absolute top-0.5 left-0.5 bg-slate-900/85 text-white text-[9px] font-mono font-bold px-1 rounded">#${idx + 1}</span>
-                            <button type="button" onclick="event.stopPropagation(); removeCustomImage('${img.id}');" class="absolute top-0.5 right-0.5 w-4 h-4 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold flex items-center justify-center leading-none cursor-pointer" title="Bild entfernen">×</button>
+                    <div class="gimg ${isVisible ? '' : 'off'}" onclick="selectCustomImage('${img.id}')" aria-pressed="${Boolean(isSelected)}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'){selectCustomImage('${img.id}')}">
+                        <div class="th">
+                            <img src="${thumbSrc}" alt="${name}">
+                            <button type="button" class="x" onclick="event.stopPropagation(); removeCustomImage('${img.id}');" title="Bild entfernen" aria-label="Bild ${idx + 1} entfernen">×</button>
                         </div>
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[10px] font-bold text-slate-200 truncate">${escapeHtml(img.name || ('Bild ' + (idx + 1)))}</span>
-                            <button type="button" onclick="event.stopPropagation(); duplicateCustomImage('${img.id}');" class="text-[9.5px] font-mono text-sky-400 hover:underline shrink-0 cursor-pointer" title="Bild duplizieren">+1</button>
-                        </div>
-                        <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
-                            <span>X:${Math.round(img.x)}% Y:${Math.round(img.y)}%</span>
-                            <span>${Math.round(img.scale || 100)}%</span>
-                        </div>
-                    </div>
-                `;
+                        <div class="nm"><span>#${idx + 1} ${name}</span><button type="button" class="dup" onclick="event.stopPropagation(); duplicateCustomImage('${img.id}');" title="Bild duplizieren">+1</button></div>
+                        <div class="meta">X ${Math.round(img.x)} % · Y ${Math.round(img.y)} % · ${Math.round(img.scale || 100)} %</div>
+                    </div>`;
             }).join('');
         }
 
@@ -2793,27 +2171,13 @@
             normalizeLabelCustomImages(currentLabel);
 
             const basePills = FREEFORM_ELEMENTS.map(el => {
-                const isSelected = el.id === selectedFreeElement;
                 const cfg = currentLabel.freeLayout[el.id];
                 const isVisible = cfg ? cfg.visible !== false : true;
-                return `
-                    <button type="button" onclick="selectFreeElement('${el.id}')"
-                        class="px-2 py-1 rounded-md text-[10px] font-bold border transition flex items-center gap-1 cursor-pointer ${isSelected ? 'bg-orange-500 text-slate-950 border-orange-400 shadow' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'} ${!isVisible ? 'opacity-50 line-through' : ''}">
-                        <span>${el.label}</span>
-                    </button>
-                `;
+                return `<button type="button" class="${isVisible ? '' : 'off'}" onclick="selectFreeElement('${el.id}')" aria-pressed="${el.id === selectedFreeElement}">${el.label}</button>`;
             });
-
             const imagePills = (currentLabel.customImages || []).map((img, idx) => {
                 const pillId = `img:${img.id}`;
-                const isSelected = selectedFreeElement === pillId;
-                const isVisible = img.visible !== false;
-                return `
-                    <button type="button" onclick="selectFreeElement('${pillId}')"
-                        class="px-2 py-1 rounded-md text-[10px] font-bold border transition flex items-center gap-1 cursor-pointer ${isSelected ? 'bg-sky-500 text-slate-950 border-sky-300 shadow' : 'bg-slate-900 text-sky-300 border-sky-800/70 hover:border-sky-500'} ${!isVisible ? 'opacity-50 line-through' : ''}">
-                        <span>🖼 Bild ${idx + 1}</span>
-                    </button>
-                `;
+                return `<button type="button" class="${img.visible !== false ? '' : 'off'}" onclick="selectFreeElement('${pillId}')" aria-pressed="${selectedFreeElement === pillId}">Bild ${idx + 1}</button>`;
             });
 
             container.innerHTML = [...basePills, ...imagePills].join('');
@@ -3785,12 +3149,12 @@
             const pxPerMm = 3.7795;
             const rawW = currentLabel.widthMm * pxPerMm;
             const rawH = currentLabel.heightMm * pxPerMm;
-            const maxStageW = Math.max(220, stage.clientWidth - 28);
-            const maxStageH = 195;
+            const maxStageW = Math.max(200, stage.clientWidth - 28);
+            const maxStageH = Math.max(150, Math.min(280, window.innerHeight * 0.3));
 
-            let scale = Math.min(1.35, maxStageW / rawW, maxStageH / rawH);
+            let scale = Math.min(2.2, maxStageW / rawW, maxStageH / rawH);
             if (currentLabel.widthMm <= 55 && currentLabel.heightMm <= 25) {
-                scale = Math.max(1.15, scale);
+                scale = Math.min(Math.max(1.15, scale), maxStageW / rawW);
             }
 
             container.style.transform = `scale(${scale.toFixed(3)})`;
@@ -3869,25 +3233,47 @@
 
             if (sheetQueue.length === 0) {
                 grid.innerHTML = `
-                    <div class="no-print w-full py-20 text-center text-slate-400 border-2 border-dashed border-slate-300 rounded-xl">
-                        <div class="text-sm font-bold text-slate-600">Der A4-Druckbogen ist noch leer</div>
-                        <div class="text-xs mt-1">Klicke links auf „Auf A4-Druckbogen legen“ oder nutze oben „Schnell-Serie“.</div>
-                    </div>
-                `;
+                    <div class="no-print sheet-empty" style="width:100%">
+                        <b>Der A4-Bogen ist noch leer</b>
+                        „Auf A4-Bogen legen“ klicken oder oben die „Schnell-Serie“ nutzen.
+                    </div>`;
+                updateSheetFacts();
+                applySheetZoom();
                 return;
             }
 
             grid.innerHTML = sheetQueue.map((item, idx) => `
                 <div class="sheet-label-wrapper group">
                     ${buildLabelHTML(item, false)}
-                    <div class="sheet-item-actions no-print absolute -top-2.5 right-0.5 flex items-center gap-1 bg-slate-900/95 border border-slate-700 rounded-md px-1 py-0.5 shadow-lg z-30">
-                        <button type="button" onclick="loadSheetItemIntoEditor(${idx})" class="text-[9.5px] font-bold text-sky-400 hover:text-sky-300 px-1 cursor-pointer" title="In Editor laden">✎</button>
-                        <button type="button" onclick="duplicateSheetItem(${idx})" class="text-[9.5px] font-bold text-emerald-400 hover:text-emerald-300 px-1 cursor-pointer" title="Duplizieren">+1</button>
-                        <button type="button" onclick="removeSheetItem(${idx})" class="text-[9.5px] font-bold text-red-400 hover:text-red-300 px-1 cursor-pointer" title="Löschen">×</button>
+                    <div class="sheet-item-actions no-print">
+                        <button type="button" onclick="loadSheetItemIntoEditor(${idx})" title="Etikett ${idx + 1} bearbeiten" aria-label="Etikett ${idx + 1} bearbeiten">✎</button>
+                        <button type="button" onclick="duplicateSheetItem(${idx})" title="Duplizieren" aria-label="Etikett ${idx + 1} duplizieren">+1</button>
+                        <button type="button" onclick="removeSheetItem(${idx})" title="Löschen" aria-label="Etikett ${idx + 1} löschen">×</button>
                     </div>
                 </div>
             `).join('');
             fitLabelTexts(grid);
+            updateSheetFacts();
+            applySheetZoom();
+        }
+
+        function updateSheetFacts() {
+            const dl = document.getElementById('facts');
+            if (!dl) return;
+            const sizes = {};
+            sheetQueue.forEach(l => { const k = `${l.widthMm} × ${l.heightMm} mm`; sizes[k] = (sizes[k] || 0) + 1; });
+            const grid = document.getElementById('sheet-labels-grid');
+            const usedMm = grid && sheetQueue.length ? grid.offsetHeight / (96 / 25.4) : 0;
+            const pages = sheetQueue.length ? Math.max(1, Math.ceil((usedMm - 0.5) / 281)) : 0;
+            let storedKb = 0;
+            try { storedKb = Math.round(((localStorage.getItem(STORAGE_KEY) || '').length * 2) / 1024); } catch (err) { /* kein Speicher */ }
+            const rows = [
+                ['Etiketten', String(sheetQueue.length)],
+                ['Druckseiten', pages ? `${pages} × A4` : '–'],
+                ...Object.entries(sizes).map(([k, n]) => [k, `${n}×`]),
+                ['Im Browser gespeichert', storedKb ? `${storedKb} KB` : '–']
+            ];
+            dl.innerHTML = rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('');
         }
 
         function addCurrentLabelToSheet() {
@@ -4034,7 +3420,7 @@
                 btn.dataset.armed = 'false';
                 btn.textContent = 'Bogen leeren';
                 clearTimeout(clearConfirmTimeout);
-                showToast('Druckbogen geleert');
+                showToast('Bogen geleert – mit ↶ rückgängig');
             } else {
                 btn.dataset.armed = 'true';
                 btn.textContent = 'Wirklich leeren?';
@@ -4045,11 +3431,34 @@
             }
         }
 
+        let sheetZoomUserSet = false;
         function adjustSheetZoom(delta) {
-            sheetZoom = Math.max(0.5, Math.min(1.4, Math.round((sheetZoom + delta) * 10) / 10));
-            const container = document.getElementById('sheet-scale-container');
+            sheetZoomUserSet = true;
+            sheetZoom = Math.max(0.4, Math.min(1.6, Math.round((sheetZoom + delta) * 10) / 10));
+            applySheetZoom();
+        }
+
+        // Bogen an die Breite der rechten Seite anpassen, solange der Nutzer nicht selbst zoomt
+        function fitSheetZoom() {
+            if (sheetZoomUserSet) return;
+            const vp = document.getElementById('sheet-viewport');
+            const inner = document.getElementById('sheet-zoom-inner');
+            if (!vp || !inner || !vp.clientWidth) return;
+            const cs = getComputedStyle(vp);
+            const avail = vp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            sheetZoom = Math.max(0.4, Math.min(1, Math.floor((avail / inner.offsetWidth) * 100) / 100));
+            applySheetZoom();
+        }
+
+        function applySheetZoom() {
+            const box = document.getElementById('sheet-scale-container');
+            const inner = document.getElementById('sheet-zoom-inner');
             const lbl = document.getElementById('lbl-sheet-zoom');
-            if (container) container.style.transform = `scale(${sheetZoom})`;
+            if (!box || !inner) return;
+            inner.style.transform = `scale(${sheetZoom})`;
+            // Platz im Layout an den Zoom anpassen, damit Scrollen und Zentrieren stimmen
+            box.style.width = `${inner.offsetWidth * sheetZoom}px`;
+            box.style.height = `${inner.offsetHeight * sheetZoom}px`;
             if (lbl) lbl.textContent = `${Math.round(sheetZoom * 100)}%`;
         }
 
@@ -4062,12 +3471,7 @@
             const defaultChecked = ['10', '12', '16', '20', '25', '30'];
             grid.innerHTML = BATCH_LENGTH_OPTIONS.map(len => {
                 const checked = defaultChecked.includes(len) ? 'checked' : '';
-                return `
-                    <label class="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-orange-500 cursor-pointer text-xs font-mono font-bold text-white">
-                        <input type="checkbox" value="${len}" ${checked} class="batch-len-chk accent-orange-500 rounded">
-                        <span>${len} mm</span>
-                    </label>
-                `;
+                return `<label><input type="checkbox" value="${len}" ${checked} class="batch-len-chk">${len}</label>`;
             }).join('');
         }
 
@@ -4168,6 +3572,9 @@
         }
 
         function writeStateToLocalStorage() {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            recordHistory();
             try {
                 const packed = packAssets({
                     currentLabel,
@@ -4178,6 +3585,7 @@
                 });
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 4, ...packed }));
                 storageWarningShown = false;
+                updateSheetFacts();
             } catch (err) {
                 if (!storageWarningShown) {
                     storageWarningShown = true;
@@ -4996,17 +4404,137 @@ ${groups}
             }).catch(() => { /* App funktioniert auch ohne Offline-Cache */ });
         }
 
+        /**************************************************************
+         * 9. RÜCKGÄNGIG / WIEDERHOLEN (wie in Gridfinity Generator & Shadowfoam)
+         *    Ein Schritt je Eingabepause. Bilddaten werden nicht kopiert, nur verwiesen
+         *    (Texte in JavaScript sind unveränderlich) – das hält den Speicher klein.
+         **************************************************************/
+        const HISTORY_MAX = 80;
+        const undoStack = [];
+        const redoStack = [];
+        let historyCurrent = null;
+        let historyRestoring = false;
+
+        function cloneKeepStrings(v) {
+            if (Array.isArray(v)) return v.map(cloneKeepStrings);
+            if (v && typeof v === 'object') {
+                const o = {};
+                Object.keys(v).forEach(k => { o[k] = cloneKeepStrings(v[k]); });
+                return o;
+            }
+            return v;
+        }
+
+        function historySignature(state) {
+            return JSON.stringify(state, (k, v) => (typeof v === 'string' && v.length > 300)
+                ? `#${v.length}:${v.slice(200, 260)}:${v.slice(-60)}` : v);
+        }
+
+        function takeHistorySnapshot() {
+            const state = {
+                label: cloneKeepStrings(currentLabel),
+                sheet: cloneKeepStrings(sheetQueue),
+                presets: cloneKeepStrings(customSvgPresets),
+                border: document.getElementById('sel-border-mode')?.value || 'solid-cut'
+            };
+            return { state, sig: historySignature(state) };
+        }
+
+        function recordHistory() {
+            if (historyRestoring) return;
+            const snap = takeHistorySnapshot();
+            if (historyCurrent && historyCurrent.sig === snap.sig) return;
+            if (historyCurrent) {
+                undoStack.push(historyCurrent);
+                if (undoStack.length > HISTORY_MAX) undoStack.shift();
+                redoStack.length = 0;
+            }
+            historyCurrent = snap;
+            syncHistoryButtons();
+        }
+
+        function syncHistoryButtons() {
+            const u = document.getElementById('undo');
+            const r = document.getElementById('redo');
+            if (u) u.disabled = undoStack.length === 0;
+            if (r) r.disabled = redoStack.length === 0;
+        }
+
+        function restoreHistory(snap) {
+            historyRestoring = true;
+            try {
+                const st = snap.state;
+                sheetQueue = cloneKeepStrings(st.sheet);
+                customSvgPresets = cloneKeepStrings(st.presets);
+                const sel = document.getElementById('sel-border-mode');
+                if (sel) sel.value = st.border;
+                editingSheetIndex = null;
+                syncEditingBannerUI();
+                applyLabelToEditor(cloneKeepStrings(st.label));
+                renderCustomSvgPresetsList();
+                renderPrintSheet();
+            } finally {
+                historyRestoring = false;
+            }
+            historyCurrent = takeHistorySnapshot();
+            writeStateToLocalStorage();
+            syncHistoryButtons();
+        }
+
+        // Klicks und Tippen als getrennte Schritte: ein Klick schließt eine laufende Eingabe ab,
+        // und Tippen direkt nach einem Klick beginnt einen neuen Schritt.
+        let historyClickPending = false;
+        document.addEventListener('click', (e) => {
+            if (e.target.closest && e.target.closest('#hist')) return;
+            if (saveTimer) writeStateToLocalStorage();
+            historyClickPending = true;
+        }, true);
+        document.addEventListener('input', () => {
+            if (historyClickPending && saveTimer) writeStateToLocalStorage();
+            historyClickPending = false;
+        }, true);
+
+        function undoHistory() {
+            if (saveTimer) writeStateToLocalStorage(); // offene Eingabe zuerst als Schritt sichern
+            if (!undoStack.length) return;
+            redoStack.push(historyCurrent);
+            restoreHistory(undoStack.pop());
+        }
+
+        function redoHistory() {
+            if (!redoStack.length) return;
+            undoStack.push(historyCurrent);
+            restoreHistory(redoStack.pop());
+        }
+
+        // Editor auf Anfang, der Bogen bleibt (mit ↶ rückgängig)
+        function resetEditorLabel() {
+            const fresh = sanitizeLabel(DEFAULT_LABEL);
+            fresh.uid = newUid('lbl');
+            cancelSheetEdit();
+            selectedFreeElement = 'dimension';
+            applyLabelToEditor(fresh);
+            switchTab('tab-fastener');
+            showToast('Eingaben zurückgesetzt – mit ↶ rückgängig');
+        }
+
+        function printSheet() {
+            if (!sheetQueue.length) {
+                showToast('Der Bogen ist leer – erst „Auf A4-Bogen legen“');
+                return;
+            }
+            window.print();
+        }
+
         let toastTimer = null;
         function showToast(msg) {
             const el = document.getElementById('toast-notification');
             const txt = document.getElementById('toast-message');
             if (!el || !txt) return;
             txt.textContent = msg;
-            el.classList.remove('translate-y-16', 'opacity-0');
+            el.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.classList.add('translate-y-16', 'opacity-0');
-            }, 2600);
+            toastTimer = setTimeout(() => el.classList.remove('show'), Math.max(2600, msg.length * 55));
         }
     </script>
 </body>

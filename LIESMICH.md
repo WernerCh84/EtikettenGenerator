@@ -1,4 +1,4 @@
-# EtikettenGenerator – App (v4.4)
+# EtikettenGenerator – App (v4.5)
 
 Die App läuft komplett offline. Alle Schriften, Styles und Bibliotheken liegen im Ordner, nichts wird aus dem Internet geladen.
 
@@ -19,6 +19,17 @@ Zum Testen auf dem eigenen Rechner geht auch `http://localhost`, zum Beispiel mi
 
 **Wichtig:** Die Etiketten werden im Browser gespeichert. Wichtige Projekte trotzdem mit „Speichern“ als JSON sichern.
 Der Browser-Speicher reicht nur für ein paar MB Bilder, und bei der Seite unter einer neuen Adresse ist er leer.
+
+## Neu in v4.5: Aussehen wie Gridfinity Generator und Werkzeug Shadowfoam
+
+- Helle Oberfläche mit Roboto und orangen Hauptknöpfen, oben Menü (Schnell-Serie, Speichern, Laden, Anleitung) und ↶ ↷. Im dunklen Systemmodus wird sie automatisch dunkel.
+- Links vier Schritte (Bauteil, Marke & Antrieb, Bild & Code, Format) mit „‹ Zurück“ und „Weiter ›“, rechts Vorschau und A4-Bogen.
+- **Rückgängig / Wiederholen** (↶ ↷, Strg+Z / Strg+Y außerhalb von Textfeldern), auch für „Bogen leeren“.
+- „Zurücksetzen“ stellt nur den Editor auf Anfang, der Bogen bleibt.
+- „A4-Bogen drucken“ bei leerem Bogen zeigt einen Hinweis statt einer leeren Seite.
+- Der Bogen passt sich der Fensterbreite an. Unten auf der Seite stehen Anleitung und Bogen-Übersicht.
+- Auf dem Handy liegen Vorschau und Bogen oben, die Schritte darunter.
+- Geprüft: alle Textfelder, Projektdateien und der SVG-Export mit präparierten Eingaben. Es wird nirgends Code ausgeführt.
 
 ## Wohin gespeichert wird (neu in v4.4)
 In **Chrome und Edge am PC** öffnen „Speichern“ und „SVG speichern“ einen **„Speichern unter“-Dialog**.
