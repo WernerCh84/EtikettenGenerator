@@ -1,0 +1,81 @@
+/* ===== CW-Manufaktur-Look (wie Bildkatalog und WerkstattLabel) =====
+   Liegt über der Grundgestaltung aus index.html und ändert nur Farben, Schrift, Rahmen und Hintergrund.
+   Gilt nur am Bildschirm (@media screen): Ausdruck und Export bleiben unberührt.
+   Standard ist dunkel; der Knopf ◐ schaltet auf hell (look.js setzt data-look).
+   Montserrat: @fontsource, SIL Open Font License */
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@media screen{
+:root{color-scheme:dark;
+  --acc:#38b6ec;--acc2:#1a83bd;--glow:#38b6ec66;--acc-ink:light-dark(#0b77ab,#5cc6f2);
+  --bg:light-dark(#fff,#0e141a);--page:light-dark(#eef2f5,#10161c);--surf:light-dark(#fff,#17202a);
+  --ink:light-dark(#0e1a24,#e9eef3);--dim:light-dark(#4b5b68,#98a9b9);--line:light-dark(#d4dce3,#263340);
+  --edge:light-dark(#9aa7b3,#3a4856);--soft:light-dark(#e8eef2,#1e2833);--rule:light-dark(#c2ccd5,#2f3d4a);
+  --red:light-dark(#b93a18,#ff8a6b);--pv:light-dark(#e6ecf0,#131b22);--gridc:light-dark(#0e1a240d,#ffffff09);
+  --hfont:Montserrat,"Arial Black",Roboto,sans-serif}
+:root[data-look=dark]{color-scheme:dark}:root[data-look=light]{color-scheme:light}
+body{scrollbar-color:var(--edge) transparent;background:radial-gradient(ellipse 80% 50% at 50% 0,light-dark(#ffffff00,#38b6ec0d),transparent 70%),
+  linear-gradient(var(--gridc) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--gridc) 1px,transparent 1px) 0 0/32px 32px,var(--page);background-attachment:fixed}
+
+/* Knöpfe und Felder */
+.ui button,.ui .btn,.ui select,.ui input[type=number],.ui input[type=text],.ui input[type=color]{border-radius:6px;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.ui button,.ui .btn{background:var(--soft);font-weight:500}
+.ui button:disabled:hover{border-color:var(--edge)}
+.ui input[type=number]:focus,.ui input[type=text]:focus,.ui select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow);outline:0}
+.ui :focus-visible,.ui .btn:focus-within{outline-width:2px}
+.ui .go,.ui .go:hover{background:linear-gradient(180deg,#31abe4,var(--acc2));border-color:var(--acc2);color:#fff;font-weight:700;text-shadow:0 1px 1px #0006;box-shadow:0 4px 14px -6px var(--acc)}
+.ui .go:hover{filter:brightness(1.08);box-shadow:0 4px 18px -4px var(--acc)}
+.ui .link{background:none;font-weight:400}
+.ui .seg button{border-radius:0}.ui .seg button:first-child{border-radius:6px 0 0 6px}.ui .seg button:last-child{border-radius:0 6px 6px 0}
+.ui .seg [aria-pressed=true]{background:var(--acc2);color:#fff;border-color:var(--acc2);position:relative;z-index:1}
+
+/* Kopfleiste mit Logo, darunter die blaue Leuchtlinie */
+#top{min-height:60px;padding:6px 20px;border-bottom:2px solid var(--acc);box-shadow:0 2px 16px -2px var(--glow),0 6px 18px #0003;
+  background:linear-gradient(var(--gridc) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--gridc) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,light-dark(#fff,#1b2530),light-dark(#f3f6f8,#151d25))}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:46px;width:auto;flex:none;filter:drop-shadow(0 2px 6px #0007) drop-shadow(0 0 10px #38b6ec40)}
+#top .brand b{font:800 21px/1.05 var(--hfont);letter-spacing:.01em;white-space:nowrap}.brand b span{color:var(--acc-ink)}
+#menu{gap:8px}#menu>*{white-space:nowrap}
+#menu button,#menu .btn{color:var(--ink);background:var(--soft);border-color:var(--edge);border-radius:8px;padding-inline:14px}
+#menu button:hover,#menu .btn:hover{color:var(--acc-ink);background:var(--soft);border-color:var(--acc);box-shadow:0 0 12px -4px var(--acc)}
+#hist button{border-radius:8px}#hist svg{width:18px;height:18px;display:block}
+
+/* Titelkarte mit Manufaktur-Bild und leuchtenden Eck-Winkeln */
+#title{position:relative;margin:16px 24px 0;min-height:112px;padding:16px 28px;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;box-shadow:0 8px 24px -12px #0008;
+  background:linear-gradient(90deg,var(--surf) calc(100% - 470px),color-mix(in srgb,var(--surf) 55%,transparent) calc(100% - 380px),transparent calc(100% - 220px)),url(../icons/cw-hero.webp) right center/auto 100% no-repeat,var(--surf)}
+#title::before,#title::after{content:"";position:absolute;right:14px;width:22px;height:22px;border:3px solid var(--acc);filter:drop-shadow(0 0 5px var(--acc));pointer-events:none}
+#title::before{top:12px;border-left:0;border-bottom:0}#title::after{bottom:12px;border-left:0;border-top:0}
+#title .kicker{font-size:12px;font-weight:500;letter-spacing:.16em;color:var(--acc-ink);margin-bottom:6px}
+#title h1{font:800 26px/1.15 var(--hfont);text-transform:uppercase;letter-spacing:.01em;max-width:calc(100% - 480px)}#title h1 span{color:var(--acc-ink)}
+#title p{margin-top:6px;max-width:calc(100% - 480px)}
+
+/* Arbeitsbereich als Karte */
+main,#main-workspace{height:calc(100vh - 222px);margin:16px 24px 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf);box-shadow:0 10px 30px -14px #000a}
+#tabs{border-bottom:1px solid var(--rule)}
+.ui #tabs button{border-radius:0;background:none;padding:12px 14px 9px;margin-bottom:-1px}
+.ui #tabs [aria-current=step]{font-weight:700;box-shadow:0 8px 10px -9px var(--acc)}
+#tabs .done::before{color:var(--acc-ink)}
+#panel h2,.dlg h2,#more-info h2{font-family:var(--hfont);font-weight:800;line-height:1.2}#panel h2,.dlg h2{font-size:22px}#more-info h2{font-size:24px}
+#panel h3{font-weight:700;background:linear-gradient(var(--acc),var(--acc)) left bottom/28px 2px no-repeat}
+#bar{border-top:1px solid var(--line);background:light-dark(#f6f8fa,#141c24)}
+.stage{background:radial-gradient(ellipse 100% 70% at 50% 25%,light-dark(#ffffffcc,#22303c),transparent 70%),linear-gradient(var(--gridc) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--gridc) 1px,transparent 1px) 0 0/24px 24px,var(--pv)}
+#more-info{margin:0 24px 32px;padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--surf);scroll-margin-top:76px}
+#more-info li::marker{color:var(--acc-ink)}
+.tile .dot{box-shadow:0 0 0 1px var(--edge)}
+.ui .tile .ico,.gimg .th{border-radius:4px}
+.ui .chips button{border-radius:999px;padding-inline:10px}.ui .chips [aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.ui .sw{border-radius:50%}.gimg,.dropzone,#live-preview-stage,.lens label{border-radius:8px}
+.inspector,.editbar{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px}
+#live-preview-stage{background:light-dark(#e9eef1,#0d1319) radial-gradient(light-dark(#c9d3da,#25323e) 1px,transparent 1px) 0 0/12px 12px}
+.dlg{background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;box-shadow:0 0 24px -6px var(--glow),0 14px 44px #0008}
+.modal{background:#000a;backdrop-filter:blur(2px)}
+#toast-notification{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;box-shadow:0 6px 20px #0006}
+.free-el-interactive.is-selected,.custom-img-interactive.is-selected{outline-color:#1a83bd!important;background-color:#38b6ec1f}
+.ui .sheet-item-actions button{font-weight:500;color:#000;background:#fff;border-radius:2px;min-height:0}.ui .sheet-item-actions button:hover{background:#e8eef2;color:#0b77ab}
+@media(max-width:1100px){#top .brand b{font-size:18px}#title h1{font-size:22px}#title h1,#title p{max-width:calc(100% - 400px)}.ui #tabs button{padding-inline:10px}#menu button,#menu .btn{padding-inline:10px}}
+@media(max-width:900px){#top{padding:6px 12px}.brand{flex:1}.brand img{height:38px}#top .brand b{font-size:18px}#menu{padding-bottom:2px}#menu>*{padding-inline:10px}
+#title{margin:10px 12px 0;min-height:0;padding:14px 16px;background:linear-gradient(90deg,var(--surf) 25%,color-mix(in srgb,var(--surf) 60%,transparent)),url(../icons/cw-hero.webp) right center/cover no-repeat,var(--surf)}#title h1{font-size:18px;max-width:none;padding-right:28px}#title .kicker{font-size:10px;letter-spacing:.12em;padding-right:28px}#title::before,#title::after{width:16px;height:16px}
+main,#main-workspace{height:auto;margin:10px 12px 16px;overflow:visible}.stage{border-radius:12px 12px 0 0}.ui #tabs button{padding-inline:3px}#bar{background:light-dark(#f6f8fa,#141c24);border-radius:0 0 12px 12px}
+#more-info{margin:0 12px 24px;padding:20px 16px}}
+@media(max-width:520px){#top{gap:6px 8px}.brand{gap:8px}.brand img{height:34px}#top .brand b{font-size:15px}.brand b span{display:block}#hist{gap:4px}#hist button{min-width:38px;padding-inline:6px}#menu{gap:6px}#menu button,#menu .btn{padding-inline:9px;font-size:14px}}
+@media(max-width:380px){.brand img{height:30px}#top .brand b{font-size:13px}}
+}

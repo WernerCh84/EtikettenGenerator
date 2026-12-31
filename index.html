@@ -3,24 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EtikettenGenerator v4.5</title>
+    <title>EtikettenGenerator v4.6</title>
     <meta name="description" content="Etiketten für Schrauben, Dübel und Kleinteile gestalten, auf A4 drucken oder als SVG für den Laser exportieren – läuft komplett offline.">
     <!-- App (PWA): installierbar, offline lauffähig -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#161918" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#151d25">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EtikettenGenerator">
     <!-- Alles lokal statt CDN: funktioniert ohne Internet und lädt nichts von Dritten -->
+    <script src="js/look.js" data-key="EtikettenGenerator_Look"></script>
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/app.css">
     <script src="vendor/qrcode.js"></script>
     <style>
-/* Gestaltung wie Gridfinity Generator / Werkzeug Shadowfoam */
+/* Aufbau und Grundgestaltung; Farben und Look am Bildschirm: css/cw-look.css */
 :root{color-scheme:light dark;--bg:light-dark(#fdfdfd,#161918);--ink:light-dark(#000,#ececec);--dim:light-dark(#4a5954,#a5b0ac);--line:light-dark(#d5d9d6,#2e3432);--edge:light-dark(#8c8c8c,#5f6b67);--soft:light-dark(#f0f0ee,#23282a);--rule:light-dark(#4a5954,#7d8b86);--acc:#ec6746;--red:light-dark(#b93a18,#ff8a6b);--pv:light-dark(#f4f4f4,#1c1f1e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -191,18 +192,19 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}d
   .sheet-label-wrapper{break-inside:avoid!important;page-break-inside:avoid!important}
 }
     </style>
+    <link rel="stylesheet" href="css/cw-look.css">
 </head>
 <body class="ui">
-<header id="top"><b>EtikettenGenerator</b>
+<header id="top"><div class="brand"><img src="icons/cw-logo.png" alt="CW Manufaktur" width="73" height="46"><b>ETIKETTEN<span>GENERATOR</span></b></div>
 <nav id="menu" aria-label="Projekt">
   <button type="button" onclick="openBatchModal()" title="Für das aktuelle Bauteil mehrere Längen auf einmal anlegen">Schnell-Serie</button>
   <button type="button" onclick="exportProjectJson()" title="Projekt als JSON-Datei speichern">Speichern</button>
   <label class="btn" title="Projekt aus JSON-Datei laden" onclick="return openProjectFilePicker(event)">Laden<input type="file" accept=".json,application/json" onchange="importProjectJson(event)"></label>
   <button type="button" onclick="document.getElementById('more-info').scrollIntoView({behavior:'smooth'})">Anleitung</button>
 </nav>
-<div id="hist"><button type="button" id="undo" onclick="undoHistory()" aria-label="Rückgängig" title="Rückgängig (Strg+Z)" disabled>↶</button><button type="button" id="redo" onclick="redoHistory()" aria-label="Wiederholen" title="Wiederholen (Strg+Y)" disabled>↷</button></div>
+<div id="hist"><button type="button" id="undo" onclick="undoHistory()" aria-label="Rückgängig" title="Rückgängig (Strg+Z)" disabled>↶</button><button type="button" id="redo" onclick="redoHistory()" aria-label="Wiederholen" title="Wiederholen (Strg+Y)" disabled>↷</button><button type="button" id="lookBtn" aria-label="Helle Ansicht" aria-pressed="false" title="Hell anzeigen"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
 </header>
-<div id="title"><h1>Etiketten für Schrauben und Kleinteile</h1><p>Etikett gestalten, auf den A4-Bogen legen, drucken oder als SVG lasern</p></div>
+<div id="title"><span class="kicker">CW MANUFAKTUR · 3D-DRUCK · LASERN · HOLZBAU</span><h1>Etiketten für <span>Schrauben</span> und Kleinteile</h1><p>Etikett gestalten, auf den A4-Bogen legen, drucken oder als SVG lasern</p></div>
 
 <main id="main-workspace">
 <aside>

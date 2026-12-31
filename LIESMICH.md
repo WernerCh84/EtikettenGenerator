@@ -1,4 +1,4 @@
-# EtikettenGenerator – App (v4.5)
+# EtikettenGenerator – App (v4.6)
 
 Die App läuft komplett offline. Alle Schriften, Styles und Bibliotheken liegen im Ordner, nichts wird aus dem Internet geladen.
 
@@ -19,6 +19,13 @@ Zum Testen auf dem eigenen Rechner geht auch `http://localhost`, zum Beispiel mi
 
 **Wichtig:** Die Etiketten werden im Browser gespeichert. Wichtige Projekte trotzdem mit „Speichern“ als JSON sichern.
 Der Browser-Speicher reicht nur für ein paar MB Bilder, und bei der Seite unter einer neuen Adresse ist er leer.
+
+## Neu in v4.6: Look von CW Manufaktur
+
+- Gleiches Aussehen wie Bildkatalog und WerkstattLabel: dunkles Raster, CW-Logo, blaue Leuchtlinie, Titelkarte mit Bild, Akzentfarbe CW-Blau. Aufbau und Funktionen sind gleich geblieben.
+- Die App startet dunkel. Der Knopf ◐ oben rechts schaltet auf hell, die Wahl bleibt gespeichert.
+- Neues App-Symbol: CW-Logo mit Schrauben-Etikett.
+- Etiketten, Druck und SVG-Export sind unverändert.
 
 ## Neu in v4.5: Aussehen wie Gridfinity Generator und Werkzeug Shadowfoam
 

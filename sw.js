@@ -1,8 +1,9 @@
 /* Offline-Cache für die Etiketten-App. Bei jeder neuen Version CACHE_VERSION erhöhen. */
-const CACHE_VERSION = 'etikettengenerator-v4.5.0';
+const CACHE_VERSION = 'etikettengenerator-v4.6.0';
 const PRECACHE = [
     "./",
     "css/app.css",
+    "css/cw-look.css",
     "css/fonts.css",
     "fonts/barlow-condensed-latin-600-normal.woff",
     "fonts/barlow-condensed-latin-600-normal.woff2",
@@ -35,6 +36,7 @@ const PRECACHE = [
     "fonts/jetbrains-mono-latin-700-normal.woff2",
     "fonts/jetbrains-mono-latin-800-normal.woff",
     "fonts/jetbrains-mono-latin-800-normal.woff2",
+    "fonts/montserrat-latin-800-normal.woff2",
     "fonts/oswald-latin-600-normal.woff",
     "fonts/oswald-latin-600-normal.woff2",
     "fonts/oswald-latin-700-normal.woff",
@@ -42,11 +44,14 @@ const PRECACHE = [
     "fonts/share-tech-mono-latin-400-normal.woff",
     "fonts/share-tech-mono-latin-400-normal.woff2",
     "icons/apple-touch-icon.png",
+    "icons/cw-hero.webp",
+    "icons/cw-logo.png",
+    "icons/favicon-32.png",
     "icons/icon-192.png",
     "icons/icon-512.png",
     "icons/icon-maskable-512.png",
-    "icons/icon.svg",
     "index.html",
+    "js/look.js",
     "manifest.webmanifest",
     "vendor/opentype.min.js",
     "vendor/qrcode.js",
