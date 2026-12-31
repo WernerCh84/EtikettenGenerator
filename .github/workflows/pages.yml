@@ -27,7 +27,7 @@ jobs:
       - name: Nur die App-Dateien veröffentlichen
         run: |
           mkdir _site
-          cp -r index.html manifest.webmanifest sw.js css fonts icons vendor _site/
+          cp -r index.html manifest.webmanifest sw.js css fonts icons js vendor _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
